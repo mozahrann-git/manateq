@@ -3,125 +3,127 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>المنهجية · مناطق</title>
-<meta name="description" content="منهجية مناطق: إزاي بنحسب التكلفة الحقيقية وسعر المتر والعائد والسيولة، وإزاي بنحكم على الوحدة بقواعد منشورة.">
+<title>إزاي بنحكم؟ · مناطق</title>
+<meta name="description" content="إزاي مناطق بتحسب المتر الحقيقي وبتحكم على أي وحدة: أربع خطوات، وقواعد منشورة بأرقامها، وحدود اللي نعرفه.">
 <meta name="theme-color" content="#07090C">
 <link rel="icon" href="assets/img/manateq-logo.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/manateq.css?v=20261203a">
+<link rel="stylesheet" href="assets/css/manateq.css?v=20261203b">
 </head>
 <body>
 
 <header data-header></header>
 
-<main class="wrap">
-  <div class="claim" style="grid-template-columns:1fr">
-    <div>
-      <p class="lbl">MANATEQ · METHODOLOGY</p>
-      <h1>إزاي بنحسب وإزاي بنحكم</h1>
-      <p class="cl">كل معادلة ومصدر وقاعدة في مناطق مكتوبة هنا. اللي بينشر طريقة حسابه بيقدر حد يراجعه، واللي بيخبّيها لازم تسأله ليه. إحنا بنختار الأول.</p>
-    </div>
-  </div>
-
-  <section>
-    <div class="rowhead"><h2>المعادلات</h2></div>
-    <div class="tw"><table><thead><tr><th>المصطلح</th><th>بالإنجليزي</th><th>المعادلة</th><th>ليه كده</th></tr></thead>
-    <tbody>
-      <tr><td><b>التكلفة الحقيقية</b></td><td class="num mut">True Cost</td>
-        <td class="num">السعر المعلن + وديعة الصيانة + الجراج + النادي</td>
-        <td>السعر المعلن مش اللي هتدفعه. البنود دي إجبارية وبتتدفع قبل الاستلام، فهي جزء من السعر.</td></tr>
-      <tr><td><b>سعر المتر الحقيقي</b></td><td class="num mut">Real PPM</td>
-        <td class="num">التكلفة الحقيقية ÷ المساحة</td>
-        <td>المقارنة بين وحدتين متقاستش غير كده. السوق بيقارن بالسعر المعلن، وده سبب نص الغلط في التفاوض.</td></tr>
-      <tr><td><b>العائد الصافي</b></td><td class="num mut">Cap Rate</td>
-        <td class="num">(الإيجار × 12 × 0.9) ÷ التكلفة الحقيقية</td>
-        <td>الـ10% المخصومة إدارة وشواغر. العائد اللي بيتحسب على 12 شهر إيجار كامل بيفترض إن الشقة مفضيتش يوم — وده مش بيحصل.</td></tr>
-      <tr><td><b>مقابل الحي</b></td><td class="num mut">vs District</td>
-        <td class="num">(المتر الحقيقي − متوسط الحي) ÷ متوسط الحي</td>
-        <td>المقارنة بمتوسط <b>الحي</b> مش المنطقة. متوسط المنطقة بيخلط الكورنيش بالمقطم الجديد، فبيخبّي الحقيقة بدل ما يوضحها.</td></tr>
-      <tr><td><b>أفق السيولة</b></td><td class="num mut">Liquidity Horizon</td>
-        <td class="num">متوسط أيام البيع المسجّلة في الحي</td>
-        <td>مش تقدير — عمليات بيع حصلت فعلاً وإحنا عارفين تواريخها. وعدد العيّنات مكتوب جنب الرقم دايماً.</td></tr>
-      <tr><td><b>درجة المخاطرة</b></td><td class="num mut">Risk Grade</td>
-        <td class="num">عدد الأدلة الموثّقة + بنود التكلفة المحددة</td>
-        <td>المخاطرة مش إحساس. هي ورق موجود وورق ناقص، وبنعدّهم.</td></tr>
-    </tbody></table></div>
+<main class="p3">
+  <section style="padding-top:26px">
+    <h1>إزاي بنحكم؟</h1>
+    <p class="p3-lead">أي حكم في مناطق جاي من أربع خطوات وقواعد منشورة بأرقامها. مفيش سرّ — أي حد يقدر يراجعنا على أي وحدة بنفسه.</p>
   </section>
 
-  <section>
-    <div class="rowhead">
-      <h2>قواعد الحكم</h2>
-      <p class="note">أربع قواعد منشورة بأرقامها. أي حد يقدر يراجع حكمنا على أي وحدة بنفسه — ولو طلعنا غلط، نغيّره ونكتب ليه.</p>
-    </div>
-    <div class="rules" style="max-width:none">
-      <div><span class="vd o">فرصة</span><span>سعر المتر الحقيقي أقل من متوسط الحي بـ<b>5% أو أكتر</b>، ومعاه استلام فوري أو خصم كاش <b>25%+</b>.</span></div>
-      <div><span class="vd n">محايد</span><span>قريب من متوسط الحي. سعر سوق عادل — مش لقطة ومش غلط.</span></div>
-      <div><span class="vd b">متضخّم</span><span>أعلى من متوسط الحي بـ<b>8% أو أكتر</b> من غير مبرر في الأوراق أو الموقع.</span></div>
-      <div><span class="vd n">انتظر</span><span>ورقة ناقصة أو إنجاز غير مرصود. مش بنحكم على السعر قبل ما الورق يكمل.</span></div>
-    </div>
+  <section class="p3-sec">
+    <p class="p3-step"><bdi dir="ltr">1</bdi> اللي هتدفعه فعلاً</p>
+    <h2>السعر المعلن مش هو السعر</h2>
+    <p class="p3-sub">الصيانة والجراج والنادي بتتدفع قبل الاستلام، فهي جزء من التمن. بنجمعها، ونقسم على المساحة.</p>
+    <div class="p3-rcpt" id="rc"></div>
+    <p class="p3-why2" id="rcSay"></p>
   </section>
 
-  <section>
-    <div class="rowhead"><h2>مصادر الأرقام</h2></div>
-    <div class="two">
-      <div>
-        <p class="lbl">من فين بتيجي البيانات</p>
-        <div class="ev" style="margin-top:12px">
-          <span class="y"><b>▪</b><span><i class="wt">أسعار المطوّرين المعلنة</i>كل عرض وكل تحديث سعر بيعلنه المطوّر بيتسجّل بتاريخه وساعته، ومنه بيتبني سجل أسعار كل مشروع.</span></span>
-          <span class="y"><b>▪</b><span><i class="wt">عقود مسجّلة</i>عمليات بيع فعلية مرّت على مناطق — دي مصدر متوسط سعر الحي وأيام البيع.</span></span>
-          <span class="y"><b>▪</b><span><i class="wt">زيارات ميدانية</i>فريق مناطق بيروح المشروع ويصوّر نسبة الإنجاز بتاريخها. النسبة اللي بنعرضها هي اللي شفناها، مش اللي المطوّر بيعلنها.</span></span>
-          <span class="y"><b>▪</b><span><i class="wt">الجريدة الرسمية</i>القرارات الوزارية ورخص البناء — ده اللي بيحوّل «مشروع» لـ«مشروع بورق».</span></span>
-        </div>
-      </div>
-      <div>
-        <p class="lbl">اللي مبنعملوش</p>
-        <div class="ev" style="margin-top:12px">
-          <span class="n2"><b>✕</b><span><i class="wt">مبنملاش الفراغ بتقدير</i>البند اللي المطوّر مقالش عنه بيتكتب <b class="wrn">غير محدد</b> بالأصفر — مش بنحط رقم من عندنا ونعرضه كأنه حقيقة.</span></span>
-          <span class="n2"><b>✕</b><span><i class="wt">مبنبيعش ترتيب</i>مفيش مطوّر يقدر يدفع عشان وحدته تطلع فوق. الترتيب محسوب بسعر المتر، والكود مفتوح والمعادلة فوق.</span></span>
-          <span class="n2"><b>✕</b><span><i class="wt">مبندّيش سكور من 100</i>سكور فيه أوزان اخترعناها إحنا مينفعش حد يراجعه. القواعد الأربعة اللي فوق أقل بريقاً وأصدق.</span></span>
-          <span class="n2"><b>✕</b><span><i class="wt">مبنعرضش عائد لوحدة تحت الإنشاء</i>مفيش إيجار قبل التسليم، فمفيش عائد. بنكتب «بعد التسليم» بدل ما نفترض رقم.</span></span>
-        </div>
-      </div>
-    </div>
+  <section class="p3-sec">
+    <p class="p3-step"><bdi dir="ltr">2</bdi> نقارن بالحي، مش بالمنطقة</p>
+    <h2>كل حي ليه متوسطه</h2>
+    <p class="p3-sub" style="margin-bottom:0">متوسط المنطقة بيخلط حي غالي بحي رخيص، فبيخبّي الحقيقة. عشان كده كل وحدة بتتقاس على متوسط الحي اللي هي فيه بالظبط — محسوب من عمليات بيع حصلت فعلاً.</p>
+    <p class="p3-why2" id="cmpSay"></p>
   </section>
 
-  <section>
-    <div class="rowhead"><h2>حدود ما نعرفه</h2></div>
-    <div class="gap" style="margin-top:0">
-      <b>العيّنة الصغيرة.</b> الحي اللي عندنا فيه أقل من 5 عمليات مسجّلة بيتكتب جنبه <b>تقديري · عيّنة صغيرة</b>. الرقم ده مؤشر مش حقيقة، ومع كل عملية جديدة بيبقى أدق.
+  <section class="p3-sec">
+    <p class="p3-step"><bdi dir="ltr">3</bdi> الحكم</p>
+    <h2>أربع أحكام بس</h2>
+    <p class="p3-sub">حرّك السعر وشوف الحكم بيتغيّر إزاي — نفس القاعدة اللي بنطبّقها على كل وحدة.</p>
+    <div class="p3-try">
+      <label for="tr" class="p3-sub" style="margin:0" id="trL"></label>
+      <input type="range" id="tr" min="13000" max="26000" step="100">
+      <p class="p3-word" id="trW" aria-live="polite"></p>
+      <div class="p3-meter" id="trM" role="img"></div>
     </div>
-    <div class="gap" style="border-color:var(--line2);background:var(--raised)">
-      <b style="color:var(--txt)">حدود الأحياء على الخريطة تقريبية.</b> مرسومة للتوجيه البصري، مش حدود مساحية رسمية. ومواقع الوحدات تقريبية كمان لحماية خصوصية الملاك — العنوان الدقيق بيتقال بعد تأكيد المعاينة.
-    </div>
-    <div class="gap" style="border-color:var(--line2);background:var(--raised)">
-      <b style="color:var(--txt)">سيناريو الاحتفاظ حساب مش ضمان.</b> بيعتمد على نمو الحي المسجّل عندنا وعلى إيجار ثابت بدون زيادة — وده افتراض متحفّظ. السوق ممكن يتحرك عكسه، والافتراضات مكتوبة تحت كل سيناريو.
-    </div>
-    <div class="gap" style="border-color:var(--line2);background:var(--raised)">
-      <b style="color:var(--txt)">الأسعار قابلة للتغيير.</b> المطوّر بيغيّر أسعاره، وإحنا بنسجّل التغيير بتاريخه. كل سعر على الموقع جنبه تاريخ آخر تحديث — راجعه قبل التعاقد.
-    </div>
+    <ul class="p3-rules">
+      <li><span class="p3-vd o">فرصة</span><span>المتر الحقيقي أقل من متوسط الحي بـ<bdi dir="ltr" class="n">5%</bdi> أو أكتر. لو التسليم مش فوري بنكتب ده جنب الحكم.</span></li>
+      <li><span class="p3-vd n">محايد</span><span>بين <bdi dir="ltr" class="n">−5%</bdi> و<bdi dir="ltr" class="n">+8%</bdi> من متوسط الحي. سعر سوق عادل — مش لقطة ومش غلط.</span></li>
+      <li><span class="p3-vd b">متضخّم</span><span>أعلى من متوسط الحي بـ<bdi dir="ltr" class="n">8%</bdi> أو أكتر.</span></li>
+      <li><span class="p3-vd n">انتظر</span><span>في ورقة ناقصة. مش بنحكم على السعر قبل ما الورق يكمل، مهما كان الرقم حلو.</span></li>
+    </ul>
+    <div class="p3-box"><p><b>والكاش؟</b> الحكم بيتحسب على السعر المعلن. ولو المطوّر عامل خصم كاش، بنوريك جنبه المتر بعد الخصم وحكمه لوحده — عشان اللي هيقسّط واللي هيدفع كاش كل واحد يشوف رقمه.</p></div>
   </section>
 
-  <section>
-    <div class="rowhead"><h2>الخصوصية والصور</h2></div>
-    <p class="note" style="max-width:none">صور الوحدات بتتشفّر وتتقفل لو المالك طلب كده — وبيتكتب السبب على الوحدة نفسها. بتتفتح للعميل بعد تأكيد المعاينة بس. ومناطق مبتنشرش رقم المالك ولا عنوانه الدقيق على المنصة، والتواصل بيمرّ من خلالنا.</p>
+  <section class="p3-sec">
+    <p class="p3-step"><bdi dir="ltr">4</bdi> الورق</p>
+    <h2>الرقم الحلو من غير ورق مش فرصة</h2>
+    <p class="p3-sub">ست بنود بنسأل عنها كل مشروع. كل بند يا موثّق بتاريخه، يا مكتوب قدامك إنه ناقص.</p>
+    <ul class="p3-docs">
+      <li class="y"><b>✓</b><span>قرار وزاري ورخصة بناء<small>من الجريدة الرسمية</small></span></li>
+      <li class="y"><b>✓</b><span>إنجاز مرصود بزيارة<small>النسبة اللي شفناها بنفسنا، مش اللي المطوّر بيعلنها</small></span></li>
+      <li class="y"><b>✓</b><span>المرافق<small>معاينة على الأرض</small></span></li>
+      <li class="y"><b>✓</b><span>عقد مُراجَع<small>نسخة محفوظة لدى مناطق</small></span></li>
+      <li class="y"><b>✓</b><span>سلوك سعري مستقر<small>من سجل أسعار المطوّر المؤرخ</small></span></li>
+      <li class="y"><b>✓</b><span>طرح غير مكرر<small>نفس الوحدة مش معروضة كذا مرة</small></span></li>
+    </ul>
   </section>
 
-  <div class="foot">
-    الصفحة دي بتتحدّث مع أي تغيير في المعادلات أو القواعد. لو شوفت رقم مش مظبوط، قول لنا — التصحيح بيتسجّل بتاريخه زي أي رقم تاني.
-  </div>
+  <section class="p3-sec">
+    <h2>سيناريو الخمس سنين</h2>
+    <p class="p3-sub">بيظهر في صفحة كل وحدة بعد ما تسجّل برقمك. السؤال اللي بيجاوبه بسيط: كل مليون تحطه هنا، يبقى كام بعد خمس سنين — جنب نفس المليون في البنك أو الدهب؟</p>
+    <ul class="p3-docs">
+      <li class="y"><b>·</b><span>الوحدة<small>نمو سعر المتر في نفس الحي زي ما سجّلناه، وإيجار ثابت من غير زيادة بعد خصم <bdi dir="ltr">10%</bdi> إدارة وشواغر</small></span></li>
+      <li class="y"><b>·</b><span>البنك<small>شهادة بعائد <bdi dir="ltr" id="bk">22%</bdi> في السنة</small></span></li>
+      <li class="y"><b>·</b><span>الدهب<small>متوسط نمو <bdi dir="ltr" id="gd">18.5%</bdi> في السنة</small></span></li>
+      <li class="y"><b>·</b><span>فرص الحي اللي قبلها<small>الوحدات اللي كانت فرصة في نفس الحي على مدار خمس سنين، وعملت إيه بعدها</small></span></li>
+    </ul>
+    <div class="p3-box warn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4"/><path d="M12 17.5v.01"/></svg><p>السيناريو حساب مش وعد. السوق ممكن يتحرك عكسه، والافتراضات مكتوبة تحت كل سيناريو.</p></div>
+  </section>
+
+  <section class="p3-sec">
+    <h2>الأرقام دي جاية منين؟</h2>
+    <ul class="p3-docs" style="margin-top:8px">
+      <li class="y"><b>▪</b><span>أسعار المطوّرين المعلنة<small>كل عرض وكل تحديث سعر بيتسجّل بتاريخه وساعته — ومنه سجل أسعار كل مشروع.</small></span></li>
+      <li class="y"><b>▪</b><span>عمليات بيع حصلت فعلاً<small>منها متوسط سعر الحي وأيام البيع.</small></span></li>
+      <li class="y"><b>▪</b><span>زيارات ميدانية<small>فريق مناطق بيروح المشروع ويسجّل الإنجاز بتاريخه.</small></span></li>
+      <li class="y"><b>▪</b><span>الجريدة الرسمية<small>القرارات الوزارية ورخص البناء.</small></span></li>
+    </ul>
+  </section>
+
+  <section class="p3-sec">
+    <h2>اللي مبنعملوش</h2>
+    <ul class="p3-docs" style="margin-top:8px">
+      <li class="x"><b>✕</b><span>مبنملاش الفراغ بتقدير<small>البند اللي المطوّر مقالش عنه بيتكتب «غير محدد» — مش بنحط رقم من عندنا.</small></span></li>
+      <li class="x"><b>✕</b><span>مبنبيعش ترتيب<small>مفيش مطوّر يقدر يدفع عشان وحدته تطلع فوق. الترتيب بالمتر الحقيقي وبس.</small></span></li>
+      <li class="x"><b>✕</b><span>مبنديش سكور من 100<small>أوزان مخترعة محدش يقدر يراجعها. أربع قواعد بأرقامها أصدق.</small></span></li>
+      <li class="x"><b>✕</b><span>مبنحسبش إيجار لوحدة لسه متسلّمتش<small>بنكتب «بعد التسليم» بدل ما نفترض رقم.</small></span></li>
+    </ul>
+  </section>
+
+  <section class="p3-sec">
+    <h2>حدود اللي نعرفه</h2>
+    <ul class="p3-docs" style="margin-top:8px">
+      <li class="x"><b>!</b><span>الحي اللي فيه عمليات قليلة<small>لو أقل من 5 عمليات، الرقم مؤشر مش حقيقة — وبيبقى أدق مع كل عملية جديدة.</small></span></li>
+      <li class="x"><b>!</b><span>حدود الأحياء على الخريطة تقريبية<small>للتوجيه بس. ومواقع الوحدات تقريبية كمان لحماية خصوصية الملاك.</small></span></li>
+      <li class="x"><b>!</b><span>الأسعار بتتغيّر<small>كل سعر جنبه تاريخ آخر تحديث. راجعه قبل التعاقد.</small></span></li>
+    </ul>
+  </section>
+
+  <section class="p3-sec">
+    <h2>الخصوصية والصور</h2>
+    <p class="p3-why2">صور الوحدة بتتقفل لو المالك طلب كده، وبتتفتح بعد تأكيد المعاينة بس. ومناطق مبتنشرش رقم المالك ولا عنوانه — التواصل بيمرّ من خلالنا.</p>
+  </section>
+
+  <footer class="p3-foot">
+    <p>الصفحة دي بتتحدّث مع أي تغيير في القواعد. لو شفت رقم مش مظبوط قولّنا — التصحيح بيتسجّل بتاريخه زي أي رقم تاني.</p>
+    <div class="lk2"><a href="index.html">المناطق</a><a href="pulse.html">نبض السوق</a><a href="projects.html">المشاريع</a></div>
+  </footer>
 </main>
 
-<script src="assets/js/api.js?v=20261203a"></script>
-<script src="assets/js/data.js?v=20261203a"></script>
-<script src="assets/js/core.js?v=20261203a"></script>
-<script>
-(function (w, d) {
-  "use strict";
-  w.MQ.buildHeader("");
-  w.MQ.markSections();
-  w.MQ.reveal();
-})(window, document);
-</script>
+<script src="assets/js/api.js?v=20261203b"></script>
+<script src="assets/js/data.js?v=20261203b"></script>
+<script src="assets/js/core.js?v=20261203b"></script>
+<script src="assets/js/page-method.js?v=20261203b"></script>
 </body>
 </html>

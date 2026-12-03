@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/img/manateq-logo.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/manateq.css?v=20261203a">
+<link rel="stylesheet" href="assets/css/manateq.css?v=20261203b">
 </head>
 <body>
 
@@ -23,6 +23,7 @@
     <h1 id="uName">—</h1>
     <p class="p3-lead" id="uSub" style="margin-top:2px"></p>
     <p class="p3-lead" id="uMeta" style="margin-top:6px;font-size:14px"></p>
+    <div class="p3-art hero" id="uArt"></div>
 
     <section style="margin-top:28px">
       <p class="p3-stamp" style="margin:0;font-size:12.5px">حكم مناطق</p>
@@ -78,9 +79,15 @@
   <div id="listView" hidden>
     <section style="padding-top:26px">
       <h1 id="lTitle">الوحدات</h1>
-      <p class="p3-lead">كل وحدة بحكمها، مقارنة بمتوسط حيّها.</p>
-      <div class="p3-chips" id="lRegs" style="margin-top:16px"></div>
-      <div class="p3-list" id="lList" style="margin-top:16px"></div>
+      <p class="p3-lead">اختار هدفك وميزانيتك، وإحنا نرتّبلك الوحدات.</p>
+      <div class="p3-chips" id="lRegs" role="group" aria-label="المنطقة" style="margin-top:16px"></div>
+      <div class="p3-goals" id="lGoals" role="group" aria-label="هدفك"></div>
+      <div class="p3-fbar">
+        <label for="lBudget" class="p3-sub" style="margin:0">الميزانية</label>
+        <select class="p3-sel" id="lBudget"></select>
+      </div>
+      <p class="p3-count" id="lCount" aria-live="polite"></p>
+      <div class="p3-list" id="lList"></div>
     </section>
   </div>
 
@@ -90,9 +97,10 @@
   </footer>
 </main>
 
-<script src="assets/js/api.js?v=20261203a"></script>
-<script src="assets/js/data.js?v=20261203a"></script>
-<script src="assets/js/core.js?v=20261203a"></script>
-<script src="assets/js/page-units.js?v=20261203a"></script>
+<script src="assets/js/api.js?v=20261203b"></script>
+<script src="assets/js/data.js?v=20261203b"></script>
+<script src="assets/js/core.js?v=20261203b"></script>
+<script src="assets/js/art.js?v=20261203b"></script>
+<script src="assets/js/page-units.js?v=20261203b"></script>
 </body>
 </html>

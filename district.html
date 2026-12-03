@@ -9,7 +9,8 @@
 <link rel="icon" href="assets/img/manateq-logo.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/manateq.css?v=20261203a">
+<link rel="stylesheet" href="assets/css/leaflet.css?v=20261203b">
+<link rel="stylesheet" href="assets/css/manateq.css?v=20261203b">
 </head>
 <body>
 
@@ -19,6 +20,7 @@
   <p class="p3-crumb"><button type="button" id="cReg">—</button> › <span id="cDist">—</span></p>
   <h1 id="dName">—</h1>
   <p class="p3-lead" style="margin-top:2px">المتر هنا بكام، وليه؟</p>
+  <div class="p3-art hero" id="dArt"></div>
 
   <div class="p3-fig"><b id="kPpm">—</b><span>جنيه للمتر</span></div>
   <p class="p3-stamp" id="kStamp"></p>
@@ -42,10 +44,22 @@
     </button>
   </section>
 
+  <section class="p3-sec">
+    <h2>الحي على الخريطة</h2>
+    <p class="p3-sub" style="margin-bottom:0">الحي متعلّم، وجيرانه حواليه بسعر مترهم. دوس على أي نقطة تشوف الوحدة.</p>
+    <div class="p3-map" id="map" aria-label="خريطة الحي"></div>
+    <div class="p3-legend" aria-hidden="true">
+      <span><i class="hm"></i>كل ما اللون أوضح، المتر أغلى</span>
+      <span><i style="border-color:var(--up)"></i>فرصة</span>
+      <span><i style="border-color:var(--warn)"></i>محايد</span>
+      <span><i style="border-color:var(--down)"></i>متضخّم</span>
+    </div>
+  </section>
+
   <section class="p3-sec" id="projSec" hidden>
     <h2>مشاريع في الحي</h2>
     <p class="p3-sub">المتر الحقيقي لكل مشروع مقابل متوسط الحي.</p>
-    <div class="p3-list" id="projs"></div>
+    <div class="p3-pgrid" id="projs" style="margin-top:14px"></div>
   </section>
 
   <section class="p3-sec" id="evSec" hidden>
@@ -64,9 +78,12 @@
   </footer>
 </main>
 
-<script src="assets/js/api.js?v=20261203a"></script>
-<script src="assets/js/data.js?v=20261203a"></script>
-<script src="assets/js/core.js?v=20261203a"></script>
-<script src="assets/js/page-district.js?v=20261203a"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="assets/js/api.js?v=20261203b"></script>
+<script src="assets/js/data.js?v=20261203b"></script>
+<script src="assets/js/core.js?v=20261203b"></script>
+<script src="assets/js/art.js?v=20261203b"></script>
+<script src="assets/js/nightmap.js?v=20261203b"></script>
+<script src="assets/js/page-district.js?v=20261203b"></script>
 </body>
 </html>

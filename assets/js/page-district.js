@@ -19,7 +19,8 @@
   $("cReg").onclick = function () { M.districtSheet(region); };
   $("cDist").textContent = dist;
   $("dName").textContent = dist;
-  $("kPpm").textContent = f0(ppm);
+  M.countIn($("kPpm"), ppm, f0);
+  $("dArt").innerHTML = M.art.district(dist) + '<span class="cap">الأبراج على قد سعر المتر · الشبابيك على قد الطلب · كل نقطة خضرا فرصة</span>';
   $("kStamp").textContent = "متوسط الحي · محسوب من العقود والأسعار المرصودة" +
     (row[4] ? " · تقديري، العيّنة لسه صغيرة" : "");
 
@@ -86,10 +87,12 @@
       var p = x.p, rp = (p.base + (p.garage || 0) + p.base * p.maintPct / 100) / p.area;
       var v = (rp - ppm) / ppm * 100;
       var c = v <= M.CONFIG.rules.oppPct ? "o" : v >= M.CONFIG.rules.infPct ? "b" : "n";
-      return '<a class="p3-row" href="' + L.project(p.id) + '">' +
-        '<span class="p3-m"><span class="t"><span>' + M.bd(p.nm) + '</span></span>' +
-        '<span class="s"><bdi>' + esc(p.dev) + '</bdi> · المتر الحقيقي ' + M.qty(f0(rp)) + ' · ' + esc(p.del) + '</span></span>' +
-        '<span class="v ' + c + '">' + M.pct0(v) + '</span></a>';
+      return '<a class="p3-pcard" href="' + L.project(p.id) + '">' +
+        '<span class="p3-art">' + M.art.project(p, { h: 200 }) + '</span>' +
+        '<span class="bd"><span class="t"><span>' + M.bd(p.nm) + '</span><span class="v ' + c + '" style="font-family:var(--mono);direction:ltr">' + M.pct0(v) + '</span></span>' +
+        '<span class="s"><bdi>' + esc(p.dev) + '</bdi> · المتر الحقيقي ' + M.qty(f0(rp)) + '</span>' +
+        '<span class="pr"><span>الإنجاز</span><i><b style="width:' + p.pct + '%"></b></i><bdi dir="ltr" class="n">' + p.pct + '%</bdi></span>' +
+        '</span></a>';
     }).join("");
   }
 
@@ -107,8 +110,13 @@
     }).join("");
   }
 
+  /* الخريطة */
+  if (w.NightMap) w.NightMap("map", { region: region, focus: dist,
+    onDistrict: function (x) { if (x !== dist) w.location.href = L.district(x); } });
+
   /* الجيران */
   $("sibs").innerHTML = M.siblingDistricts(region, dist).map(function (x) {
     return '<a class="p3-chip" href="' + L.district(x[0]) + '">' + esc(x[0]) + ' <bdi dir="ltr" class="n">' + f0(x[1]) + '</bdi></a>';
   }).join("");
+  M.markSections(); M.reveal(); M.artGo();
 })(window, document);

@@ -53,7 +53,8 @@
   }
 
   /* ---------- حكم مناطق · قواعد منشورة ----------
-     فرصة  = أقل من متوسط الحي بـ5%+ ومعاه استلام فوري أو خصم كاش 25%+
+     فرصة  = أقل من متوسط الحي بـ5%+ (ولو التسليم مش فوري بيتكتب جنب الحكم)
+     محايد  = بين −5% و+8%
      متضخّم = أعلى من متوسط الحي بـ8%+
      انتظر  = ورقة ناقصة أو إنجاز غير مرصود
   */
@@ -589,8 +590,9 @@
   }
   /* ولو المستخدم سكرول بسرعة، نلحق اللي فات */
   w.addEventListener("scroll", function () {
-    clearTimeout(reveal._s);
+    if (reveal._s) return;                              /* كل 90ms أثناء السكرول، مش بعد ما يقف بس */
     reveal._s = setTimeout(function () {
+      reveal._s = 0;
       var ns = d.querySelectorAll("[data-rv]:not(.in)");
       for (var i = 0; i < ns.length; i++) {
         if (ns[i].getBoundingClientRect().top < w.innerHeight * 1.2) showNow(ns[i]);
@@ -974,6 +976,45 @@
     setTimeout(function () { var f = el.querySelector(".p3-drow"); if (f) f.focus(); }, 140);
   }
 
+  /* ---------- المسارات: الزائر بيقول عايز إيه، والموقع يوديه ---------- */
+  var GOALS = [
+    ["all", "كله", "كل وحدة بحكمها"],
+    ["opp", "الفرص بس", "أقل من متوسط حيّها"],
+    ["income", "عائد إيجار", "بتأجّر من أول يوم"],
+    ["live", "سكن واستلام فوري", "تسكن على طول"],
+    ["growth", "نمو 5 سنين", "الحي بيطلع أكتر"]
+  ];
+  var BUDGETS = [[0, "أي ميزانية"], [2500000, "لحد 2.5 مليون"], [4000000, "لحد 4 مليون"], [6000000, "لحد 6 مليون"]];
+  function goalList(units, goal, budget) {
+    var l = units.filter(function (u) { return !budget || cost(u) <= budget; });
+    var byVs = function (a, b) { return vsDistrict(a) - vsDistrict(b); };
+    if (goal === "income") return l.filter(function (u) { return capRate(u) > 0; })
+      .sort(function (a, b) { return capRate(b) - capRate(a); });
+    if (goal === "live") return l.filter(function (u) { return u.del === "فوري" && verdict(u)[0] !== "متضخّم"; }).sort(byVs);
+    if (goal === "growth") return l.filter(function (u) { return verdict(u)[0] !== "متضخّم"; })
+      .sort(function (a, b) { return growth(b) - growth(a) || vsDistrict(a) - vsDistrict(b); });
+    if (goal === "opp") return l.filter(function (u) { return verdict(u)[0] === "فرصة"; }).sort(byVs);
+    return l.sort(byVs);
+  }
+  function goalMetric(u, goal) {
+    if (goal === "income") return "الإيجار بيرجعلك " + capRate(u).toFixed(1) + "% في السنة";
+    if (goal === "growth") return esc(u.d) + " بيطلع " + growth(u).toFixed(1) + "% في السنة";
+    return "";
+  }
+
+  /* الرسومات بتتحرّك لما تبان، مش قبلها */
+  function artGo(root) {
+    var ns = (root || d).querySelectorAll(".p3-art:not(.go)");
+    for (var i = 0; i < ns.length; i++) (function (el) { onSeen(el, function () { el.classList.add("go"); }); })(ns[i]);
+  }
+  /* الرقم بيعدّ لحد قيمته أول ما يبان */
+  function countIn(el, v, fmt) {
+    if (!el) return;
+    el.textContent = fmt(v);          /* الرقم الصح موجود من الأول، والعدّ زينة فوقه */
+    if (RM) return;
+    onSeen(el, function () { el._v = 0; count(el, v, fmt, 1000); });
+  }
+
   /* رسالة صغيرة تحت */
   function toast(text) {
     var old = d.querySelector(".toast"); if (old) old.remove();
@@ -1006,6 +1047,7 @@
     regionModal: regionModal, REGPAGES: REGPAGES, zoomInit: zoomInit, trail: trail,
     countView: countView, qty: qty,
     esc: esc, bd: bd, pct0: pct0, headline: headline, oppCount: oppCount, oppWord: oppWord, cashOf: cashOf, meterPos: meterPos, VDC: VDC,
-    districtSheet: districtSheet, toast: toast
+    districtSheet: districtSheet, toast: toast,
+    GOALS: GOALS, BUDGETS: BUDGETS, goalList: goalList, goalMetric: goalMetric, artGo: artGo, countIn: countIn
   };
 })(window, document);

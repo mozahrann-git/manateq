@@ -1677,3 +1677,192 @@ button.au:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
 .p3-foot a{color:var(--txt)}
 .p3-hist span,.p3-hist b{direction:ltr}
 .p3-why p b{color:var(--txt)}
+
+/* ============================================================
+   الرسومات · خريطة الليل · المسارات · الحركة
+   ============================================================ */
+.p3-art{position:relative;border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
+.p3-art .art{display:block;width:100%;height:auto}
+.p3-art.hero{margin-top:18px}
+.p3-art.hero .cap{position:static;display:block;padding:8px 12px 10px;border-top:1px solid var(--line);background:var(--panel);border-radius:0}
+.p3-art.hero .art-d{height:170px}
+.p3-art .cap{position:absolute;inset-inline-start:12px;bottom:10px;font-size:11.5px;color:var(--muted);
+  background:var(--scrim2);padding:2px 8px;border-radius:6px}
+.art .a-b{fill:var(--raised);stroke:var(--line2);stroke-width:1}
+.art .a-hill{fill:var(--bg);stroke:var(--line2);stroke-width:1}
+.art .a-t{fill:var(--line2)}
+.art .a-g{stroke:var(--line2);stroke-width:1.5}
+.art .a-w{fill:var(--sig);opacity:.85}
+.art .a-pin circle{fill:var(--up)}
+.art .a-pin .a-ring{fill:none;stroke:var(--up);stroke-width:2;transform-box:fill-box;transform-origin:center}
+.art .a-fl{fill:var(--raised);stroke:var(--line2);stroke-width:1}
+.art .a-sc{fill:none;stroke:var(--line2);stroke-width:1;stroke-dasharray:3 3}
+.art .a-cr{fill:none;stroke:var(--warn);stroke-width:2;stroke-linecap:round}
+.art-img{object-fit:cover;aspect-ratio:3/1}
+
+/* الحركة بتبدأ لما الرسمة تبان */
+@media (prefers-reduced-motion:no-preference){
+  .p3-art .a-b,.p3-art .a-fl{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(.001)}
+  .p3-art .a-w{opacity:0}
+  .p3-art .a-pin{opacity:0}
+  .p3-art.go .a-b,.p3-art.go .a-fl{animation:a-rise .7s cubic-bezier(.16,.84,.28,1) forwards;animation-delay:var(--d,0ms)}
+  .p3-art.go .a-w{animation:a-on .5s ease forwards;animation-delay:var(--d,0ms)}
+  .p3-art.go .a-pin{animation:a-on .4s ease forwards;animation-delay:var(--d,0ms)}
+  .p3-art.go .a-ring{animation:a-ring 2.2s ease-out infinite;animation-delay:var(--d,0ms)}
+}
+@keyframes a-rise{to{transform:scaleY(1)}}
+@keyframes a-on{to{opacity:.85}}
+@keyframes a-ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+
+/* خريطة الليل */
+.p3-map{position:relative;height:380px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#06080B;margin-top:14px}
+@media (min-width:720px){.p3-map{height:460px}}
+.p3-map .leaflet-container{background:#06080B !important}
+.mqnight{filter:invert(1) hue-rotate(180deg) grayscale(.85) brightness(.5) contrast(1.25)}
+.mqglow{mix-blend-mode:screen;opacity:.65;filter:grayscale(1) brightness(.515) contrast(30) brightness(.3) sepia(1) saturate(6) hue-rotate(-14deg)}
+.mqnight2{filter:brightness(.8) sepia(.25)}
+.p3-map .leaflet-control-attribution{font-size:10px}
+.nm-lbl{background:rgba(7,9,12,.84);border:1px solid rgba(255,122,26,.45);border-radius:8px;padding:3px 8px;
+  color:#E9EDF2;white-space:nowrap;text-align:center;transform:translate(-50%,-50%);line-height:1.3;cursor:pointer;width:auto !important;height:auto !important}
+.nm-lbl .nm{display:block;font-family:var(--disp);font-size:12px;font-weight:600}
+.nm-lbl .pp{display:block;font-family:var(--mono);font-size:11px;color:#FF7A1A}
+.nm-lbl .op{display:block;font-size:10.5px;color:#3AD483;font-weight:700}
+.nm-lbl.on{border-color:#FF7A1A;background:rgba(7,9,12,.95)}
+.nm-pulse{border-radius:50%;border:2px solid #3AD483;margin:-13px 0 0 -13px !important;animation:nm-p 2.2s ease-out infinite;pointer-events:none}
+@keyframes nm-p{0%{transform:scale(.45);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.nm-popw .leaflet-popup-content-wrapper{background:#0D1117;color:#E9EDF2;border:1px solid #2A3644;border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.45)}
+.nm-popw .leaflet-popup-tip{background:#0D1117}
+.nm-popw .leaflet-popup-content{margin:12px 14px;direction:rtl;min-width:190px;font-family:var(--body)}
+.nm-pop{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:13px;line-height:1.5}
+.nm-pop b{font-size:14px}
+.nm-pop span{color:#94A0AF}
+.nm-pop .p3-vd.o{color:#3AD483}.nm-pop .p3-vd.b{color:#FF5E55}.nm-pop .p3-vd.n{color:#F2B233}
+.nm-pop a{color:#FF7A1A;font-weight:600}
+.p3-map.svgmode svg{display:block;width:100%;height:100%}
+.nm-st{stroke:rgba(255,160,90,.10);stroke-width:1;fill:none}
+.nm-sd{fill:#FF7A1A;stroke:#FF7A1A;stroke-width:1.4;cursor:pointer}
+.nm-sd.on{stroke-width:3}
+.nm-st1{fill:#E9EDF2;font-family:var(--disp);font-size:20px;font-weight:600;text-anchor:middle;pointer-events:none}
+.nm-st2{fill:#FF7A1A;font-family:var(--mono);font-size:17px;text-anchor:middle;pointer-events:none}
+.nm-su{fill:#07090C;stroke-width:3}
+.nm-sp{fill:none;stroke:#3AD483;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:a-ring 2.2s ease-out infinite}
+.p3-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}
+.p3-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2.5px solid;margin-inline-end:5px;vertical-align:-1px}
+.p3-legend .hm{width:28px;height:8px;border-radius:2px;border:0;background:linear-gradient(90deg,rgba(255,122,26,.08),rgba(255,122,26,.38))}
+@media (prefers-reduced-motion:reduce){.nm-pulse,.nm-sp,.p3-dot{animation:none}}
+
+/* المسارات والفلاتر */
+.p3-goals{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:14px -16px 0;padding-inline:16px;scrollbar-width:none}
+.p3-goals::-webkit-scrollbar{display:none}
+.p3-goal{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:132px;padding:10px 14px;
+  border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--txt);font-family:var(--body);text-align:start;cursor:pointer}
+.p3-goal b{font-size:14px;font-weight:700}
+.p3-goal small{font-size:11.5px;color:var(--muted)}
+.p3-goal[aria-pressed="true"]{border-color:var(--sig);background:rgba(255,122,26,.08)}
+.p3-goal[aria-pressed="true"] b{color:var(--sig)}
+.p3-goal:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.p3-fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.p3-sel{min-height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--txt);
+  font-family:var(--body);font-size:13.5px}
+.p3-sel:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.p3-count{font-size:13px;color:var(--muted);margin:12px 0 8px}
+.p3-count b{color:var(--txt)}
+.p3-row .mt{display:block;margin-top:3px;font-size:12.5px;color:var(--sig)}
+
+/* كروت المشاريع */
+.p3-pgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media (min-width:640px){.p3-pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.p3-pcard{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  text-decoration:none;color:var(--txt);transition:border-color .16s}
+.p3-pcard:hover{border-color:var(--line2)}
+.p3-pcard .p3-art{border:0;border-radius:0;border-bottom:1px solid var(--line)}
+.p3-pcard .bd{padding:12px 14px 14px}
+.p3-pcard .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;font-weight:700}
+.p3-pcard .s{display:block;margin-top:3px;font-size:12.5px;color:var(--muted)}
+.p3-pcard .pr{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--muted)}
+.p3-pcard .pr i{flex:1 1 auto;height:5px;border-radius:3px;background:var(--raised);overflow:hidden;position:relative}
+.p3-pcard .pr i b{position:absolute;inset-block:0;inset-inline-start:0;background:var(--sig);border-radius:3px}
+.p3-pcard:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+
+/* خطط السداد */
+.p3-plans{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:4px}
+@media (min-width:640px){.p3-plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.p3-plan{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.p3-plan.low{border-color:var(--up)}
+.p3-plan .h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.p3-plan .h small{font-size:11.5px;color:var(--up);font-weight:700}
+.p3-plan dl{display:grid;grid-template-columns:auto auto;gap:4px 10px;margin:10px 0 0;font-size:13px}
+.p3-plan dt{color:var(--muted)}
+.p3-plan dd{margin:0;text-align:left;font-family:var(--mono);direction:ltr}
+.p3-raw{white-space:pre-line;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.8;color:var(--txt)}
+.p3-ext{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin-top:10px;font-size:13.5px}
+.p3-ext span{color:var(--muted)}
+.p3-ext b{font-family:var(--body);font-weight:600;font-variant-numeric:tabular-nums;direction:ltr;text-align:left}
+.p3-tl{list-style:none;margin:10px 0 0;padding:0}
+.p3-tl li{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.p3-tl li:last-child{border-bottom:0}
+.p3-tl .dt{font-family:var(--mono);font-size:12px;color:var(--muted);direction:ltr;text-align:right}
+.p3-tl .ev{color:var(--txt)}
+.p3-tl .ev small{display:block;color:var(--muted);font-size:12px}
+.p3-tl .pv{font-family:var(--mono);direction:ltr;text-align:left;white-space:nowrap}
+.p3-tl .pv small{display:block;font-size:11.5px}
+.p3-grade{font-size:12.5px;font-weight:700;border:1px solid currentColor;border-radius:999px;padding:1px 10px}
+.p3-grade.a{color:var(--up)}.p3-grade.b{color:var(--warn)}.p3-grade.c{color:var(--down)}
+.p3-spk{display:block;width:100%;height:44px;margin-top:4px}
+
+/* المنهجية */
+.p3-f{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
+.p3-f .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.p3-f .h b{font-size:15px}
+.p3-f .h small{font-family:var(--mono);font-size:11.5px;color:var(--muted);direction:ltr}
+.p3-f code{display:block;margin-top:8px;font-family:var(--mono);font-size:13px;color:var(--sig);direction:rtl;background:none}
+.p3-f p{margin:6px 0 0;font-size:13.5px;line-height:22px;color:var(--muted)}
+.p3-rule{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:23px}
+.p3-rule:last-child{border-bottom:0}
+.p3-reg .p3-art{display:block;background:transparent}
+.nm-lbl{padding:2px 7px}
+.nm-lbl .nm{font-size:11px}
+.nm-lbl .ln2{display:flex;align-items:center;justify-content:center;gap:5px}
+.nm-lbl .pp{display:inline;font-size:10.5px}
+.nm-lbl .op{display:inline-flex;align-items:center;justify-content:center;min-width:15px;height:15px;padding:0 3px;border-radius:999px;
+  background:#3AD483;color:#07090C;font-family:var(--mono);font-size:10px;font-weight:700}
+/* Leaflet بيحرّك العلامات بـ transform — فالتوسيط والنبض على عنصر جوّه */
+.nm-lblw,.nm-pulsew{background:none;border:0}
+.nm-lbl{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
+.nm-pulse{position:absolute;left:-13px;top:-13px;width:26px;height:26px;margin:0 !important;display:block}
+
+/* ---------- المنهج · الخطوات والفاتورة والتجربة ---------- */
+.p3-step{margin:0 0 6px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sig);font-weight:600}
+.p3-step bdi{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--sig);
+  font-family:var(--mono);font-size:12px}
+.p3-rcpt{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 16px 8px}
+.p3-rcpt .hd{margin:8px 0 6px;font-size:12.5px;color:var(--muted)}
+.p3-rcpt>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;font-size:14px;border-top:1px solid var(--line)}
+.p3-rcpt>div i{display:inline-block;width:18px;font-style:normal;font-family:var(--mono);color:var(--muted)}
+.p3-rcpt>div b{font-family:var(--mono);font-weight:500;direction:ltr;unicode-bidi:isolate}
+.p3-rcpt .tot{border-top:1px dashed var(--line2);font-weight:700}
+.p3-rcpt .tot b{font-weight:600}
+.p3-rcpt .tot.sig b{color:var(--sig);font-size:20px}
+.p3-try{margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px 6px}
+.p3-try input[type=range]{width:100%;margin:12px 0 6px;accent-color:var(--sig);height:28px;direction:rtl}
+.p3-try .p3-word b{font-size:30px;line-height:38px}
+.p3-try .p3-word span{font-size:13.5px;color:var(--muted)}
+.p3-try .p3-meter .pt{transition:right .25s ease-out}
+.p3-rules{list-style:none;margin:14px 0 0;padding:0}
+.p3-rules li{display:flex;gap:12px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:23px}
+.p3-rules li:last-child{border-bottom:0}
+.p3-rules .p3-vd{flex:0 0 62px;font-weight:700;text-align:center}
+
+/* ---------- المطوّر · خط سعر كل مشروع ---------- */
+.p3-curve{display:block;padding:12px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.p3-curve:last-child{border-bottom:0}
+.p3-curve .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14.5px;font-weight:600}
+.p3-curve svg{display:block;width:100%;height:44px;margin-top:6px;overflow:visible}
+.p3-curve .s{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
+.p3-curve:focus-visible{outline:2px solid var(--sig);outline-offset:2px;border-radius:8px}
+.p3-curve .ln{stroke-dasharray:1200;stroke-dashoffset:0}
+[data-rv]:not(.in) .p3-curve .ln{stroke-dashoffset:1200}
+.p3-curve .ln{transition:stroke-dashoffset 1.2s cubic-bezier(.16,.84,.28,1) .15s}
+.p3-ext b{direction:ltr;unicode-bidi:plaintext}
+.p3-mini b.up{color:var(--up)}.p3-mini b.dn{color:var(--down)}
+@media (prefers-reduced-motion:reduce){.p3-curve .ln{transition:none;stroke-dashoffset:0 !important}}

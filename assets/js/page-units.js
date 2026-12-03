@@ -18,30 +18,59 @@
     "%</bdi> أو أكتر. الأسعار بتتغيّر وبتتراجع قبل التعاقد.";
 
   var u = M.qs("u") ? M.unitById(M.qs("u")) : null;
-  if (!u) return listView();
-  unitView(u);
+  if (!u) listView(); else unitView(u);
+  M.markSections(); M.reveal(); M.artGo();
 
   /* ---------------- كل وحدات المنطقة ---------------- */
   function listView() {
     var reg = M.qs("r");
     if (!D.REGIONS[reg]) reg = Object.keys(D.REGIONS)[0];
+    var goal = M.qs("goal") || "all", budget = +(M.qs("b") || 0);
+    if (!M.GOALS.some(function (g) { return g[0] === goal; })) goal = "all";
     $("listView").hidden = false;
-    $("lTitle").textContent = "الوحدات في " + reg;
-    d.title = "الوحدات في " + reg + " · مناطق";
     $("lRegs").innerHTML = Object.keys(D.REGIONS).map(function (k) {
-      return '<a class="p3-chip" href="units.html?r=' + encodeURIComponent(k) + '"' +
-        (k === reg ? ' aria-pressed="true" aria-current="page"' : '') + '>' + esc(k) + '</a>';
+      return '<button class="p3-chip" type="button" data-r="' + esc(k) + '" aria-pressed="' + (k === reg) + '">' + esc(k) + '</button>';
     }).join("");
-    var list = M.rankByValue(M.unitsOf(reg));
-    $("lList").innerHTML = list.map(row).join("") ||
-      '<p class="p3-empty">مفيش وحدات مرصودة في ' + esc(reg) + ' دلوقتي.</p>';
+    $("lGoals").innerHTML = M.GOALS.map(function (g) {
+      return '<button class="p3-goal" type="button" data-g="' + g[0] + '" aria-pressed="' + (g[0] === goal) + '"><b>' + g[1] +
+        '</b><small>' + g[2] + '</small></button>';
+    }).join("");
+    $("lBudget").innerHTML = M.BUDGETS.map(function (b) {
+      return '<option value="' + b[0] + '"' + (b[0] === budget ? " selected" : "") + '>' + b[1] + '</option>';
+    }).join("");
+    function draw() {
+      $("lTitle").textContent = "الوحدات في " + reg;
+      d.title = "الوحدات في " + reg + " · مناطق";
+      var list = M.goalList(M.unitsOf(reg), goal, budget);
+      $("lCount").innerHTML = "<b>" + list.length + "</b> " + (list.length === 1 ? "وحدة" : "وحدات") +
+        (goal !== "all" ? " بتناسب «" + M.GOALS.filter(function (g) { return g[0] === goal; })[0][1] + "»" : "") +
+        (budget ? " · " + M.BUDGETS.filter(function (b) { return b[0] === budget; })[0][1] : "");
+      $("lList").innerHTML = list.map(function (x) { return row(x, false, goal); }).join("") ||
+        '<p class="p3-empty">مفيش وحدة في ' + esc(reg) + ' بتناسب ده دلوقتي. جرّب ميزانية أكبر أو هدف تاني.</p>';
+      try {
+        var q = "?r=" + encodeURIComponent(reg) + (goal !== "all" ? "&goal=" + goal : "") + (budget ? "&b=" + budget : "");
+        w.history.replaceState(null, "", "units.html" + q);
+      } catch (e) {}
+    }
+    function press(host, attr, val) {
+      host.querySelectorAll("[" + attr + "]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute(attr) === val ? "true" : "false"); });
+    }
+    $("lRegs").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-r]"); if (!b) return; reg = b.getAttribute("data-r"); press(this, "data-r", reg); draw();
+    });
+    $("lGoals").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-g]"); if (!b) return; goal = b.getAttribute("data-g"); press(this, "data-g", goal); draw();
+    });
+    $("lBudget").addEventListener("change", function () { budget = +this.value; draw(); });
+    draw();
   }
-  function row(x, me) {
+  function row(x, me, goal) {
     var vd = M.verdict(x), c = M.VDC[vd[0]];
     return '<a class="p3-row' + (me ? " me" : "") + '" href="' + L.unit(x.id) + '">' +
       '<span class="p3-m"><span class="t"><span class="p3-vd ' + c + '">' + vd[0] + '</span><span>' + M.bd(x.t) + '</span></span>' +
       '<span class="s">' + esc(x.d) + ' · ' + M.qty(x.a, "م²") + ' · ' + M.qty(f0(x.p), "ج") + ' · ' +
-        (x.del === "فوري" ? "استلام فوري" : "تسليم " + esc(x.del)) + '</span></span>' +
+        (x.del === "فوري" ? "استلام فوري" : "تسليم " + esc(x.del)) + '</span>' +
+        (goal && M.goalMetric(x, goal) ? '<span class="mt">' + M.goalMetric(x, goal) + '</span>' : '') + '</span>' +
       '<span class="v ' + c + '">' + M.pct0(M.vsDistrict(x)) + '</span></a>';
   }
 
@@ -63,6 +92,9 @@
         (pr ? ' · <a class="p3-lnk" href="' + L.project(pr.p.id) + '">ملف المشروع</a>' : "");
     $("uMeta").innerHTML = M.qty(u.a, "م²") + ' · ' + M.qty(f0(u.p), "ج") + ' · ' +
       (u.del === "فوري" ? "استلام فوري" : "تسليم " + esc(u.del));
+    $("uArt").innerHTML = pr
+      ? M.art.project(pr.p) + '<span class="cap">الأدوار المنوّرة = الإنجاز المرصود <bdi dir="ltr">' + pr.p.pct + '%</bdi></span>'
+      : M.art.district(u.d) + '<span class="cap">' + esc(u.d) + '</span>';
 
     /* الحكم */
     var cashVd = null;
@@ -121,8 +153,9 @@
         '</span><b>' + x[1] + '</b></div>';
     }).join("");
     $("tot").innerHTML = '<small>الإجمالي الفعلي</small>' +
-      '<div class="big"><b>' + f0(c) + '</b><span>ج</span></div>' +
+      '<div class="big"><b id="totN">' + f0(c) + '</b><span>ج</span></div>' +
       '<p>المتر الحقيقي <b>' + f0(ppm) + '</b> ج/م² · متوسط الحي <b>' + f0(base) + '</b></p>';
+    M.countIn($("totN"), c, f0);
     var notes = [];
     if (cash) notes.push("لو حد قالك الوحدة بـ<bdi dir='ltr' class='n'>" + f0(cash.price) + "</bdi>، ده سعر الكاش بخصم <bdi dir='ltr' class='n'>" +
       cash.disc + "%</bdi> بس. بالتقسيط رقمك <bdi dir='ltr' class='n'>" + f0(u.p) + "</bdi> + المصاريف.");
