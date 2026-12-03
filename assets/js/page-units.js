@@ -1,256 +1,286 @@
-/* مناطق · صفحة 03 — الوحدات */
+/* مناطق · الوحدة
+   سؤال واحد: أشتريها ولا لأ؟
+   الحكم والمتر الحقيقي وحركة السعر مفتوحين للكل. سيناريو 5 سنين
+   بس اللي محتاج دخول — وبيتحسب جنب البنك والدهب والفرص المشابهة
+   في نفس الحي، في ترتيب واحد بلغة «كل مليون يبقى كام». */
 (function (w, d) {
   "use strict";
-  var M = w.MQ, D = M.D, C = M.CONFIG, f0 = M.f0, pc = M.pc;
-  var cur = Object.keys(D.REGIONS)[0], sel = 0;
-
+  var M = w.MQ, D = M.D, C = M.CONFIG, f0 = M.f0, esc = M.esc, L = M.LINK;
   M.buildHeader("units.html");
+  var $ = function (id) { return d.getElementById(id); };
+  var R = C.rules;
+  var AR = { Jan: "يناير", Feb: "فبراير", Mar: "مارس", Apr: "أبريل", May: "مايو", Jun: "يونيو",
+             Jul: "يوليو", Aug: "أغسطس", Sep: "سبتمبر", Oct: "أكتوبر", Nov: "نوفمبر", Dec: "ديسمبر" };
+  var WARN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4"/><path d="M12 17.5v.01"/></svg>';
 
-  /* لو جاي من المنتقي المنبثق بـ ?r=منطقة */
-  (function () {
-    var r = M.qs("r");
-    if (r && D.REGIONS[r]) cur = r;
-  })();
+  $("footRule").innerHTML = "الحكم بقاعدة منشورة: المتر الحقيقي (السعر + الصيانة + الجراج + النادي) مقابل متوسط الحي. " +
+    "فرصة = أقل بـ<bdi dir='ltr' class='n'>" + Math.abs(R.oppPct) + "%</bdi> أو أكتر · متضخّم = أعلى بـ<bdi dir='ltr' class='n'>" + R.infPct +
+    "%</bdi> أو أكتر. الأسعار بتتغيّر وبتتراجع قبل التعاقد.";
 
-  /* لو جاي من لينك فيه ?u=CODE */
-  (function () {
-    var q = new URLSearchParams(w.location.search).get("u");
-    if (!q) return;
-    var u = M.unitById(q);
-    if (!u) return;
-    cur = u.r;
-    sel = M.unitsOf(cur).map(function (x) { return x.id; }).indexOf(q);
-    if (sel < 0) sel = 0;
-  })();
+  var u = M.qs("u") ? M.unitById(M.qs("u")) : null;
+  if (!u) return listView();
+  unitView(u);
 
-  function picker() {
-    d.getElementById("picker").innerHTML = Object.keys(D.REGIONS).map(function (k) {
-      return '<button class="pk" type="button" data-r="' + k + '" aria-pressed="' + (k === cur) + '">' +
-        '<span class="nm">' + k + '</span><span class="mt"><span>وحدات مرصودة</span><b>' +
-        M.unitsOf(k).length + '</b></span></button>';
+  /* ---------------- كل وحدات المنطقة ---------------- */
+  function listView() {
+    var reg = M.qs("r");
+    if (!D.REGIONS[reg]) reg = Object.keys(D.REGIONS)[0];
+    $("listView").hidden = false;
+    $("lTitle").textContent = "الوحدات في " + reg;
+    d.title = "الوحدات في " + reg + " · مناطق";
+    $("lRegs").innerHTML = Object.keys(D.REGIONS).map(function (k) {
+      return '<a class="p3-chip" href="units.html?r=' + encodeURIComponent(k) + '"' +
+        (k === reg ? ' aria-pressed="true" aria-current="page"' : '') + '>' + esc(k) + '</a>';
     }).join("");
+    var list = M.rankByValue(M.unitsOf(reg));
+    $("lList").innerHTML = list.map(row).join("") ||
+      '<p class="p3-empty">مفيش وحدات مرصودة في ' + esc(reg) + ' دلوقتي.</p>';
   }
-  function ulist() {
-    var h = d.getElementById("ulist");
-    h.innerHTML = M.unitsOf(cur).map(function (u, i) {
-      var v = M.vsDistrict(u);
-      return '<button class="card" type="button" data-u="' + i + '" aria-pressed="' + (i === sel) + '">' +
-        '<span class="cd">' + u.id + '</span><span class="nm">' + u.t + '</span>' +
-        '<span class="dv">' + u.d + '</span>' +
-        '<span class="rw"><span>متر حقيقي</span><b>' + f0(M.realPpm(u)) + '</b></span>' +
-        '<span class="rw"><span>مقابل الحي</span><b class="' + (v < 0 ? "up" : "dn") +
-        '" style="font-size:11.5px">' + pc(v) + '</b></span></button>';
-    }).join("");
-    M.stagger(h);
+  function row(x, me) {
+    var vd = M.verdict(x), c = M.VDC[vd[0]];
+    return '<a class="p3-row' + (me ? " me" : "") + '" href="' + L.unit(x.id) + '">' +
+      '<span class="p3-m"><span class="t"><span class="p3-vd ' + c + '">' + vd[0] + '</span><span>' + M.bd(x.t) + '</span></span>' +
+      '<span class="s">' + esc(x.d) + ' · ' + M.qty(x.a, "م²") + ' · ' + M.qty(f0(x.p), "ج") + ' · ' +
+        (x.del === "فوري" ? "استلام فوري" : "تسليم " + esc(x.del)) + '</span></span>' +
+      '<span class="v ' + c + '">' + M.pct0(M.vsDistrict(x)) + '</span></a>';
   }
-  function goTo(el) {
-    if (!el) return;
-    try { el.scrollIntoView({ behavior: M.RM ? "auto" : "smooth", block: "start" }); }
-    catch (e) { el.scrollIntoView(); }
-  }
-  d.getElementById("picker").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-r]");
-    if (!b) return;
-    cur = b.dataset.r; sel = 0; picker(); ulist(); render();
-    /* اخترت منطقة ← انزل على وحداتها */
-    goTo(d.getElementById("ulist"));
-  });
-  d.getElementById("ulist").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-u]");
-    if (!b) return;
-    sel = +b.dataset.u; ulist(); render();
-    /* اخترت وحدة ← ارجع لتفاصيلها فوق */
-    goTo(d.querySelector(".crumb"));
-  });
 
-  function render() {
-    var u = M.unitsOf(cur)[sel];
-    var base = M.districtPpm(u.r, u.d), c = M.cost(u), r = M.realPpm(u),
-        v = M.vsDistrict(u), vd = M.verdict(u), rk = M.riskGrade(u), L = M.liquidity(u);
+  /* ---------------- الوحدة ---------------- */
+  function unitView(u) {
+    $("unitView").hidden = false;
+    var base = M.districtPpm(u.r, u.d), c = M.cost(u), ppm = M.realPpm(u), v = M.vsDistrict(u);
+    var vd = M.verdict(u), vc = M.VDC[vd[0]], cash = M.cashOf(u);
+    var pr = u.proj ? M.projectById(u.proj) : null;
 
-    d.getElementById("cReg").textContent = cur;
-    d.getElementById("cDist").innerHTML =
-      '<a href="' + M.LINK.district(u.d) + '" style="color:inherit">' + u.d + '</a>';
-    d.getElementById("cU").textContent = u.id;
-    d.getElementById("uCode").textContent = u.id + " · UNIT FILE";
-    d.getElementById("uName").textContent = u.t;
-    var vdE = d.getElementById("uVd");
-    vdE.className = "vd " + vd[1];
-    vdE.textContent = vd[0];
-    d.getElementById("uWhy").textContent = vd[2];
-    d.getElementById("uChips").innerHTML =
-      (u.dev ? '<a class="chip" href="' + M.LINK.developer(u.dev) + '" style="text-decoration:none">المطوّر <b class="sig">' + u.dev + '</b> ←</a>'
-             : '<span class="chip">المصدر <b>' + u.src + '</b></span>') +
-      '<a class="chip" href="' + M.LINK.district(u.d) + '" style="text-decoration:none">الحي <b class="sig">' + u.d + '</b> ←</a>' +
-      '<span class="chip">المساحة <b class="n">' + u.a + '</b> م²</span>' +
-      '<span class="chip">التسليم <b>' + u.del + '</b></span>' +
-      '<span class="chip">درجة المخاطرة <b class="' + rk[1] + '">فئة ' + rk[0] + '</b></span>' +
-      (u.proj ? '<a class="chip lnk" href="projects.html?p=' + u.proj + '" style="border-bottom:0">افتح ملف المشروع ←</a>' : '');
+    d.title = u.t + " · مناطق";
+    $("cReg").textContent = u.r;
+    $("cReg").onclick = function () { M.districtSheet(u.r); };
+    $("cDist").textContent = u.d;
+    $("cDist").href = L.district(u.d);
+    $("uName").innerHTML = M.bd(u.t);
+    $("uSub").innerHTML = u.k === "resale" ? "ريسيل من المالك مباشرة"
+      : "من المطوّر" + (u.dev ? ' <bdi>' + esc(u.dev) + '</bdi>' : "") +
+        (pr ? ' · <a class="p3-lnk" href="' + L.project(pr.p.id) + '">ملف المشروع</a>' : "");
+    $("uMeta").innerHTML = M.qty(u.a, "م²") + ' · ' + M.qty(f0(u.p), "ج") + ' · ' +
+      (u.del === "فوري" ? "استلام فوري" : "تسليم " + esc(u.del));
 
-    /* الصور */
-    var g = d.getElementById("gal");
-    g.innerHTML = [0, 1, 2].map(function () {
-      return '<div>' + (u.locked
-        ? '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#94A0AF" stroke-width="1.6"><rect x="4" y="11" width="16" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
-        : '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6B7684" stroke-width="1.6"><rect x="3" y="5" width="18" height="14"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>') + '</div>';
-    }).join("");
-    M.stagger(g);
-    d.getElementById("lockNote").textContent = u.locked
-      ? "🔒 الصور مشفّرة بطلب المالك. " + u.lockWhy + " بتتفتح للعميل المؤهَّل بعد تأكيد المعاينة."
-      : "الصور بتتفتح بعد تأكيد المعاينة. مناطق بتوثّق كل عرض قبل ما الصور تتنشر.";
+    /* الحكم */
+    var cashVd = null;
+    if (cash) {
+      cashVd = M.riskGrade(u)[0] === "ج" ? "انتظر"
+        : cash.vs <= R.oppPct ? "فرصة" : cash.vs >= R.infPct ? "متضخّم" : "محايد";
+    }
+    var split = cash && cashVd !== vd[0];
+    $("vWord").innerHTML = '<b class="' + vc + '">' + vd[0] + '</b>' + (split ? '<span>لو هتقسّط</span>' : '');
+    var pos = M.meterPos(v);
+    $("meter").setAttribute("aria-label", "مؤشر الحكم: " + vd[0] + " عند " + M.pct0(v) + " عن متوسط الحي" +
+      (cash ? "، وبالكاش " + M.pct0(cash.vs) : ""));
+    $("meter").innerHTML =
+      '<div class="tr" aria-hidden="true"><i class="o"></i><i class="n"></i><i class="b"></i></div>' +
+      '<div class="pt" aria-hidden="true"><b>' + M.pct0(v) + '</b><i></i></div>' +
+      (cash ? '<span class="cs" aria-hidden="true" style="right:' + M.meterPos(cash.vs) + '%"></span>' +
+              '<span class="csl" aria-hidden="true" style="right:' + M.meterPos(cash.vs) + '%">كاش <bdi dir="ltr" class="n">' + M.pct0(cash.vs) + '</bdi></span>' : '') +
+      '<div class="lb" aria-hidden="true"><span>فرصة</span><span>محايد</span><span>متضخّم</span></div>';
+    var pt = $("meter").querySelector(".pt");
+    if (M.RM) pt.style.right = pos + "%";
+    else requestAnimationFrame(function () { requestAnimationFrame(function () { pt.style.right = pos + "%"; }); });
 
-    /* الوحدة المحسوبة */
-    var k = M.known(u);
-    var rows = [
-      ["السعر المعلن", u.p, true],
-      ["وديعة الصيانة" + (u.maint ? " " + u.maint + "%" : ""), k.maint ? M.maintOf(u) : null, k.maint],
-      ["الجراج", k.garage ? u.garage : null, k.garage],
-      ["اشتراك النادي", k.club ? u.club : null, k.club]
-    ];
-    d.getElementById("calc").innerHTML = rows.map(function (x) {
-      return x[2]
-        ? "<div class='cr'><span>" + x[0] + "</span><b>" + (x[1] ? M.val(f0(x[1])) : "غير مطلوبة") + "</b></div>"
-        : "<div class='cr miss'><span>" + x[0] + "</span><b>غير محددة من المطور</b></div>";
-    }).join("") +
-      "<div class='cr tot'><span>التكلفة الحقيقية</span><b>" + M.val(f0(c)) + "</b></div>" +
-      "<div class='cr tot'><span>سعر المتر الحقيقي</span><b>" + M.val(f0(r)) + "</b></div>";
-    M.stagger(d.getElementById("calc"));
+    var gap = Math.round(Math.abs(v));
+    var say = "المتر الحقيقي <bdi dir='ltr' class='n'><b>" + f0(ppm) + "</b></bdi> ج — " +
+      (gap < 1 ? "زي متوسط " + esc(u.d) + " تقريباً"
+        : (v < 0 ? "أقل" : "أعلى") + " من متوسط " + esc(u.d) + " (<bdi dir='ltr' class='n'>" + f0(base) + "</bdi>) بـ<bdi dir='ltr' class='n'>" + gap + "%</bdi>") + ".";
+    if (vd[0] === "انتظر") say += " " + esc(vd[2]);
+    else if (vd[0] === "فرصة" && u.del !== "فوري") say += " بس التسليم " + esc(u.del) + ".";
+    $("vWhy").innerHTML = say;
 
-    var unk = M.unknownCount(u), naive = M.listedPpm(u);
-    var gapEl = d.getElementById("gapNote");
-    if (!unk && Math.abs(r - naive) < 1) {
-      gapEl.innerHTML = "<b>مفيش بنود مخفية.</b> السعر المعلن هو التكلفة الحقيقية — مفيش وديعة صيانة ولا جراج " +
-        "ولا اشتراك نادي. ده اللي بيميّز الريسيل من المالك مباشرة عن وحدات المطوّرين.";
-      gapEl.style.borderColor = "var(--up)";
-      gapEl.style.background = "rgba(58,212,131,.06)";
-      gapEl.querySelector("b").style.color = "var(--up)";
-    } else {
-    gapEl.innerHTML = unk
-      ? "<b>" + unk + " بند لسه غير محدد.</b> يعني التكلفة اللي قدامك هي الحد الأدنى — مش الرقم النهائي. مناطق بتسجّل ده كـ«ناقص» وبتطلبه من المطور بدل ما تحطّ رقم من دماغها."
-      : "<b>الفرق اللي السوق بيخبّيه:</b> اللي بيحسب السعر المعلن ÷ المساحة بيطلع معاه <span class='n'>" +
-        f0(naive) + "</span> ج.م/م². الرقم الحقيقي <span class='n sig'>" + f0(r) + "</span> — فرق <span class='n'>" +
-        pc((r - naive) / naive * 100) + "</span> قبل ما تقارن بأي وحدة تانية.";
-      gapEl.style.borderColor = "var(--warn)";
-      gapEl.style.background = "rgba(242,178,51,.06)";
+    if (cash) {
+      var cv = Math.round(Math.abs(cash.vs));
+      $("vCash").hidden = false;
+      $("vCash").innerHTML = '<span class="p3-vd ' + M.VDC[cashVd] + '" style="margin-top:2px">' + cashVd + '</span>' +
+        '<p>لو دفعت كاش بخصم <bdi dir="ltr" class="n">' + cash.disc + '%</bdi> (<bdi dir="ltr" class="n">' + f0(cash.price) + '</bdi>)، المتر بيبقى <bdi dir="ltr" class="n">' +
+        f0(cash.ppm) + '</bdi> — ' + (cashVd === "محايد" ? "سعر سوق عادي" :
+          cashVd === "فرصة" ? "أقل من متوسط الحي بـ<bdi dir='ltr' class='n'>" + cv + "%</bdi>" :
+          cashVd === "متضخّم" ? "لسه أعلى من المتوسط بـ<bdi dir='ltr' class='n'>" + cv + "%</bdi>" : "بس الورق لسه ناقص") + '.</p>';
     }
 
-    /* الأركان الخمسة */
-    var cr = M.capRate(u), nDocs = u.docs.filter(function (x) { return x[1]; }).length;
-    var pil = [
-      ["ENTRY PRICE", "سعر الدخول", M.val(f0(r)), v < 0 ? "up" : "dn", Math.min(100, 50 - v * 2),
-        "متوسط " + u.d + " = " + f0(base) + " ج.م/م². الفرق " + pc(v) + " محسوب على التكلفة الحقيقية مش السعر المعلن."],
-      ["CAP RATE", "العائد الصافي", cr ? M.val(cr.toFixed(1) + "%") : "—", cr >= 8 ? "up" : cr ? "wrn" : "mut",
-        cr ? Math.min(100, cr * 8) : 0,
-        cr ? "الإيجار " + f0(u.rent) + " شهرياً، ناقص 10% إدارة وشواغر، على التكلفة الحقيقية."
-           : "مفيش إيجار قبل التسليم — العائد يتحسب بعد " + u.del + "، ومناطق مبتفترضوش."],
-      ["LIQUIDITY HORIZON", "أفق السيولة", L[0] ? L[0] + " يوم" : "—",
-        L[0] && L[0] <= 40 ? "up" : "wrn", L[0] ? Math.max(8, 100 - L[0]) : 0,
-        L[1] ? "متوسط أيام البيع في " + u.d + " من " + L[1] + " عملية مسجّلة عند مناطق" +
-               (L[1] < 5 ? " — عيّنة صغيرة، خدها كمؤشر." : ".") : "مفيش عمليات كفاية."],
-      ["RISK GRADE", "درجة المخاطرة", "فئة " + rk[0], rk[1], rk[2],
-        nDocs + " من " + u.docs.length + " أدلة موثّقة" +
-        (unk ? " · " + unk + " بند تكلفة غير محدد" : " · كل بنود التكلفة محددة")],
-      ["TOTAL COST", "التكلفة الكلية 5 سنين", M.val(f0(c + (u.k === "resale" ? c * 0.01 * 5 : 0))), "mut", 62,
-        u.k === "resale" ? "التكلفة + 1% سنوياً صيانة وضرايب عقارية تقديرية على 5 سنين."
-                         : "بعد التسليم بتضاف صيانة سنوية — مش محسوبة قبل الاستلام."]
-    ];
-    d.getElementById("pil").innerHTML = pil.map(function (x) {
-      var col = x[3] === "up" ? "up" : x[3] === "dn" ? "down" : x[3] === "wrn" ? "warn" : "line2";
-      return '<article class="pi"><span class="en">' + x[0] + '</span><span class="ar">' + x[1] + '</span>' +
-        '<span class="v ' + x[3] + '">' + x[2] + '</span>' +
-        '<span class="gauge"><i data-w="' + Math.max(0, Math.min(100, x[4])).toFixed(0) +
-        '" style="background:var(--' + col + ')"></i></span>' +
-        '<span class="ex">' + x[5] + '</span></article>';
+    /* هتدفع كام فعلاً */
+    var inst = pr && (pr.p.plans || []).filter(function (x) { return x[5] === "inst"; })[0];
+    $("planNote").innerHTML = inst
+      ? "بالتقسيط: <bdi dir='ltr' class='n'>" + inst[1] + "%</bdi> مقدّم على <bdi dir='ltr' class='n'>" + inst[2] + "</bdi> شهر."
+      : u.k === "resale" ? "سعر المالك، وكل البنود معروفة." : "السعر المعلن وكل اللي بيتضاف عليه.";
+    var k = M.known(u), rows = [];
+    rows.push(["السعر المعلن", f0(u.p), u.k === "resale" ? "من المالك" : "من إعلان المطوّر", "ok"]);
+    if (!k.maint) rows.push(["وديعة الصيانة", "—", "مش محددة من المطوّر — اسأل عليها", ""]);
+    else if (u.maint) rows.push(["+ وديعة صيانة <bdi dir='ltr' class='n'>" + u.maint + "%</bdi>", f0(M.maintOf(u)), "", ""]);
+    if (!k.garage) rows.push(["الجراج", "—", "مش محدد من المطوّر", ""]);
+    else if (u.garage) rows.push(["+ جراج", f0(u.garage), "", ""]);
+    if (!k.club) rows.push(["اشتراك النادي", "—", "مش محدد من المطوّر", ""]);
+    else if (u.club) rows.push(["+ اشتراك النادي", f0(u.club), "", ""]);
+    $("cost").innerHTML = rows.map(function (x) {
+      return '<div class="p3-cr"><span>' + x[0] + (x[2] ? '<small class="' + x[3] + '">' + x[2] + '</small>' : '') +
+        '</span><b>' + x[1] + '</b></div>';
     }).join("");
-    M.stagger(d.getElementById("pil"));
+    $("tot").innerHTML = '<small>الإجمالي الفعلي</small>' +
+      '<div class="big"><b>' + f0(c) + '</b><span>ج</span></div>' +
+      '<p>المتر الحقيقي <b>' + f0(ppm) + '</b> ج/م² · متوسط الحي <b>' + f0(base) + '</b></p>';
+    var notes = [];
+    if (cash) notes.push("لو حد قالك الوحدة بـ<bdi dir='ltr' class='n'>" + f0(cash.price) + "</bdi>، ده سعر الكاش بخصم <bdi dir='ltr' class='n'>" +
+      cash.disc + "%</bdi> بس. بالتقسيط رقمك <bdi dir='ltr' class='n'>" + f0(u.p) + "</bdi> + المصاريف.");
+    var unk = M.unknownCount(u);
+    if (unk) notes.push(unk + (unk === 1 ? " بند" : " بنود") + " لسه مش محددة من المطوّر، فالرقم ده الحد الأدنى — مش النهائي.");
+    $("costNotes").innerHTML = notes.map(function (t) {
+      return '<div class="p3-box warn">' + WARN + '<p><span class="k">خد بالك:</span> ' + t + '</p></div>';
+    }).join("") + (!notes.length && c === u.p
+      ? '<div class="p3-box"><p>مفيش بنود مخفية: السعر المعلن هو اللي هتدفعه.</p></div>' : "");
 
-    /* السيناريو */
+    /* حركة السعر */
+    if (pr && pr.p.hist && pr.p.hist.length > 1) {
+      var h = pr.p.hist.slice(-6), vals = h.map(function (x) { return x[1]; });
+      var mn = Math.min.apply(null, vals) * 0.96, mx = Math.max.apply(null, vals);
+      $("histSec").hidden = false;
+      $("hist").setAttribute("aria-label", "سعر المتر: " + h.map(function (x) { return x[0] + " " + f0(x[1]); }).join("، "));
+      $("hist").innerHTML = h.map(function (x, i) {
+        var hh = 24 + (x[1] - mn) / ((mx - mn) || 1) * 76;
+        return '<div class="' + (i === h.length - 1 ? "now" : "") + '"><b>' + f0(x[1]) + '</b>' +
+          '<i style="height:' + hh.toFixed(0) + 'px"></i><span>' + esc(x[0].split(" ").slice(0, 2).join(" ")) + '</span></div>';
+      }).join("");
+      var ups = 0, downs = 0, firstDown = null;
+      for (var i = 1; i < h.length; i++) {
+        var dv = (h[i][1] - h[i - 1][1]) / h[i - 1][1] * 100;
+        if (dv > 0.5) ups++;
+        if (dv < -0.5) { downs++; if (!firstDown) firstDown = h[i - 1][0]; }
+      }
+      var lastUp = h[h.length - 1][1] > h[h.length - 2][1];
+      var tot = (h[h.length - 1][1] - h[0][1]) / h[0][1] * 100;
+      var mon = function (s) { return AR[(s.split(" ")[1] || "")] || s; };
+      $("histSay").innerHTML = downs >= 2 && !lastUp
+        ? "المطوّر نزّل السعر <bdi dir='ltr' class='n'>" + downs + "</bdi> مرات من " + mon(firstDown) + ". يعني فيه مجال تفاوض، وممكن ينزل تاني."
+        : ups && lastUp
+          ? "السعر طلع <bdi dir='ltr' class='n'>" + Math.abs(Math.round(tot)) + "%</bdi> من " + mon(h[0][0]) + " — " +
+            (ups === 1 ? "مرة رفع واحدة" : "<bdi dir='ltr' class='n'>" + ups + "</bdi> مرات رفع") + ". اللي بيستنى بيدفع أكتر."
+          : "السعر ثابت تقريباً من " + mon(h[0][0]) + ".";
+      $("histStamp").innerHTML = "مرصود من أسعار المطوّر المعلنة · آخر تحديث " + M.bd(h[h.length - 1][0]);
+    }
+
+    /* الورق والإيجار */
+    var cr = M.capRate(u), liq = M.liquidity(u), docs = u.docs.map(function (x) {
+      return '<li class="' + (x[1] ? "y" : "x") + '"><b>' + (x[1] ? "✓" : "!") + '</b><span>' + M.bd(x[0]) +
+        '<small>' + M.bd(x[2]) + '</small></span></li>';
+    });
+    docs.push(cr
+      ? '<li class="y"><b>✓</b><span>الإيجار المتوقع <bdi dir="ltr" class="n">' + f0(u.rent) + '</bdi> في الشهر' +
+        '<small>بيرجعلك <bdi dir="ltr" class="n">' + cr.toFixed(1) + '%</bdi> في السنة بعد 10% إدارة وشواغر</small></span></li>'
+      : '<li class="x"><b>–</b><span>مفيش إيجار محسوب<small>' + (u.k === "resale" ? "مفيش إيجار مرصود للوحدة دي" : "مناطق مبتفترضش إيجار قبل ما يبقى مرصود") + '</small></span></li>');
+    if (liq[0]) docs.push('<li class="y"><b>✓</b><span>الشقق في ' + esc(u.d) + ' بتتباع في متوسط <bdi dir="ltr" class="n">' + liq[0] +
+      '</bdi> يوم<small>من <bdi dir="ltr" class="n">' + liq[1] + '</bdi> عملية مسجّلة' + (liq[1] < 5 ? " — عيّنة صغيرة" : "") + '</small></span></li>');
+    $("docs").innerHTML = docs.join("");
+    $("photos").textContent = u.locked
+      ? "الصور مقفولة بطلب المالك. " + (u.lockWhy || "") + " بتتفتح بعد تأكيد ميعاد المعاينة."
+      : "الصور بتتفتح بعد تأكيد ميعاد المعاينة.";
+
+    scenario(u);
+    alternatives(u, ppm);
+    matches(u);
+  }
+
+  /* ---------------- سيناريو 5 سنين ---------------- */
+  function scenario(u) {
+    var y = C.holdYears;
+    $("scenSub").innerHTML = "كل مليون جنيه تحطه فيها، يبقى كام بعد <bdi dir='ltr' class='n'>" + y +
+      "</bdi> سنين؟ جنب البنك والدهب والفرص المشابهة في نفس الحي.";
+    var same = D.UNITS.filter(function (x) { return x.d === u.d && x.id !== u.id; });
+    var sim = same.filter(function (x) { return M.verdict(x)[0] === "فرصة"; });
+    if (!sim.length) sim = same;
+    sim = sim.sort(function (a, b) { return M.scenario(b).totalPct - M.scenario(a).totalPct; }).slice(0, 3);
+
     var s = M.scenario(u);
-    var mx = Math.max(s.totalPct, s.bankPct, s.goldPct);
-    var rowsC = [
-      ["الوحدة دي", s.totalPct, s.totalPct >= s.bankPct ? "up" : "wrn", "إيجار + نمو سعري − تكاليف احتفاظ"],
-      ["شهادة بنكية " + C.bankRate + "%", s.bankPct, "mut", "فايدة مركّبة 5 سنين · سعر البنك المعلن"],
-      ["ذهب " + C.goldRate + "%", s.goldPct, "mut", "متوسط نمو سنوي · مؤشر مقارنة مش توصية"]
-    ];
-    d.getElementById("cmp").innerHTML = rowsC.map(function (x) {
-      var col = x[2] === "up" ? "up" : x[2] === "wrn" ? "warn" : "line2";
-      return '<div class="cmpr"><div class="t"><span>' + x[0] + '</span><b class="' + x[2] + '">' + pc(x[1]) + '</b></div>' +
-        '<div class="ctrack"><i data-w="' + (x[1] / mx * 100).toFixed(0) +
-        '" style="background:var(--' + col + ')"></i></div><p class="s">' + x[3] + '</p></div>';
-    }).join("");
-    d.getElementById("sl").innerHTML =
-      "<div><span>التكلفة الحقيقية اليوم</span><b>" + M.val(f0(s.cost)) + "</b></div>" +
-      "<div><span>إيجار صافي × 5 سنين</span><b class='" + (s.rentTot ? "up" : "mut") + "'>" +
-        (s.rentTot ? M.val(f0(s.rentTot)) : "— قبل التسليم") + "</b></div>" +
-      "<div><span>نمو سعري " + s.growth.toFixed(1) + "% سنوي</span><b class='up'>" + M.val(f0(s.gain)) + "</b></div>" +
-      "<div><span>تكاليف احتفاظ 5 سنين</span><b class='" + (s.holdCost ? "dn" : "mut") + "'>" +
-        (s.holdCost ? "−" + f0(s.holdCost) : "— بعد التسليم") + "</b></div>" +
-      "<div class='f'><span>قيمة متوقعة بعد 5 سنين</span><b class='sig'>" + M.val(f0(s.endVal)) + "</b></div>" +
-      "<div class='f'><span>صافي العائد الكلي</span><b class='" +
-        (s.totalPct >= s.bankPct ? "up" : "wrn") + "'>" + M.val(pc(s.totalPct)) + "</b></div>";
-    d.getElementById("assump").innerHTML =
-      "<b>الافتراضات:</b> نمو " + u.d + " <span class='n'>" + s.growth.toFixed(1) +
-      "%</span> سنوي — ده المسجّل عندنا من عقود الحي نفسه، مش متوسط قومي. الإيجار ثابت بدون زيادة (افتراض متحفّظ). " +
-      "الشهادة البنكية <span class='n'>" + C.bankRate + "%</span> والذهب <span class='n'>" + C.goldRate +
-      "%</span> للمقارنة. الأرقام دي حساب مش ضمان، والسوق ممكن يتحرك عكسها.";
+    var items = [
+      { lb: "شهادة البنك <small><bdi dir='ltr' class='n'>" + C.bankRate + "%</bdi></small>", v: 1 + s.bankPct / 100, cls: "" },
+      { lb: "الدهب", v: 1 + s.goldPct / 100, cls: "" },
+      { lb: "الوحدة دي", v: 1 + s.totalPct / 100, cls: "me" }
+    ].concat(sim.map(function (x) {
+      var xv = M.verdict(x)[0];
+      return { lb: M.bd(x.t) + " · <span class='" + (M.VDC[xv] === "o" ? "up" : M.VDC[xv] === "b" ? "dn" : "wrn") + "'>" + xv +
+        "</span> في نفس الحي", v: 1 + M.scenario(x).totalPct / 100, cls: "alt", u: x };
+    }));
+    items.sort(function (a, b) { return b.v - a.v; });
+    var mx = items[0].v;
 
-    /* المطابقة — البلوك ده مخفي أصلاً لغير البروكر والأدمن،
-       فمفيش نسخة "مقفولة" ولا عرض اشتراك. */
-    var ms = M.matchesFor(u);
-    {
-    d.getElementById("mNote").innerHTML = ms.length
-      ? "<b>" + ms.length + " عميل</b> سجّل طلبه على مناطق قبل ما الوحدة دي تنزل. المطابقة محسوبة على 5 شروط، وكل شرط مكتوب اتحقق ولا لأ — مش نسبة من غير سبب."
-      : "مفيش طلب مسجّل بينطبق على الوحدة دي دلوقتي. الطلبات بتتراكم، والمطابقة بتتعاد مع كل تحديث.";
-    var mt = d.getElementById("mt");
-    mt.innerHTML = ms.map(function (x) {
-      var CC = 2 * Math.PI * 30, O = CC * (1 - x.m.score / 100);
-      var col = x.m.score >= 85 ? "#3AD483" : x.m.score >= 65 ? "#F2B233" : "#94A0AF";
-      return '<article class="m"><div class="ring">' +
-        '<svg width="76" height="76" viewBox="0 0 76 76">' +
-        '<circle cx="38" cy="38" r="30" fill="none" stroke="#141B24" stroke-width="6"/>' +
-        '<circle class="p" cx="38" cy="38" r="30" fill="none" stroke="' + col + '" stroke-width="6" ' +
-        'style="--C:' + CC.toFixed(1) + 'px;--O:' + O.toFixed(1) + 'px"/></svg>' +
-        '<span class="pct" style="color:' + col + '">' + x.m.score + '%</span></div>' +
-        '<div><p class="who">' + x.q.who + ' <span class="chip" style="margin-inline-start:6px">' + x.q.tag + '</span></p>' +
-        '<p class="req2">' + x.q.at + ' · ميزانية ' + f0(x.q.bmin) + '–' + f0(x.q.bmax) + ' · ' +
-        x.q.amin + '–' + x.q.amax + ' م² · ' + x.q.dist.join(" / ") + ' · استلام ' + x.q.del + '</p>' +
-        '<div class="rs">' + x.m.reasons.map(function (r2) {
-          return '<span class="' + (r2[0] ? "y" : "n2") + '"><b>' + (r2[0] ? "✓" : "✕") + '</b>' + r2[1] + ': ' + r2[2] + '</span>';
-        }).join("") + '</div>' +
-        '<div class="act"><button class="btn" type="button">ابعت العرض على واتساب</button>' +
-        '<button class="btn" type="button">احجز معاينة</button>' +
-        '<button class="btn" type="button">افتح الصور للعميل</button></div></div></article>';
-    }).join("");
-    M.stagger(mt);
+    if (!M.can("member")) {
+      $("bars").className = "p3-bars p3-lock";
+      $("bars").setAttribute("aria-hidden", "true");
+      $("bars").innerHTML = items.map(function (it) {
+        return '<div class="p3-bar ' + it.cls + '"><div class="t"><span>' + it.lb + '</span><b>•••</b></div><div class="k"></div></div>';
+      }).join("");
+      $("scenMore").innerHTML =
+        '<button class="p3-btn go" type="button" data-gate="member" style="margin-top:18px">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' +
+          'ادخل عشان تشوف الحساب — مجاني</button>' +
+        '<p class="p3-stamp" style="text-align:center">برقم الواتساب بس. مبنبعتش إعلانات.</p>';
+      return;
     }
 
-    /* البدائل */
-    var alts = D.UNITS.filter(function (x) { return x.d === u.d; })
-      .sort(function (a, b) { return M.realPpm(a) - M.realPpm(b); });
-    d.getElementById("altTb").innerHTML = alts.map(function (x) {
-      var xv = M.verdict(x), xcr = M.capRate(x);
-      return "<tr class='" + (x.id === u.id ? "me" : "") + "'><td><span class='cd'>" + x.id + "</span></td>" +
-        "<td><b>" + x.t + "</b><br><span class='mut' style='font-size:11px'>" + x.src + (x.dev ? " · " + x.dev : "") + "</span></td>" +
-        "<td class='num'>" + x.a + "</td><td class='num'>" + f0(M.cost(x)) + "</td>" +
-        "<td class='num sig'>" + f0(M.realPpm(x)) + "</td>" +
-        "<td class='num " + (xcr >= 8 ? "up" : "") + "'>" + (xcr ? xcr.toFixed(1) + "%" : "—") + "</td>" +
-        "<td class='num'>" + x.del + "</td><td><span class='vd " + xv[1] + "'>" + xv[0] + "</span></td></tr>";
+    $("bars").innerHTML = items.map(function (it) {
+      return '<div class="p3-bar ' + it.cls + '"><div class="t"><span>' + it.lb + '</span>' +
+        '<span><b>' + it.v.toFixed(2) + '</b> <small>مليون</small></span></div>' +
+        '<div class="k"><i data-w="' + (it.v / mx * 100).toFixed(1) + '"></i></div></div>';
     }).join("");
-    M.stagger(d.getElementById("altTb"));
+    M.growBars($("bars"));
 
-    zsum("zcsScen", "لو احتفظت بيها " + C.holdYears + " سنين مقابل البنك والذهب");
-    var others = alts.length - 1;   /* الوحدة نفسها جوه الجدول — مش بديل لنفسها */
-    zsum("zcsAlt", others ? others + " بديل في نفس الحي" : "مفيش بديل مرصود في نفس الحي");
-    zsum("zcsMatch", M.matchesFor(u).length + " عميل طلبه ينطبق عليها");
-    zsum("zcsBrowse", M.unitsOf(cur).length + " وحدة مرصودة في " + cur);
+    var me = 1 + s.totalPct / 100;
+    var better = items.filter(function (it) { return it.u && it.v > me; })[0];
+    var say = better
+      ? "في " + esc(u.d) + "، " + M.bd(better.u.t) + " بتعمل أكتر من الوحدة دي في " + y + " سنين" +
+        (better.u.rent && !u.rent ? "، لأنها أرخص في المتر وبتأجّر من أول يوم." : ".")
+      : sim.length ? "الوحدة دي بتعمل أكتر من الوحدات المشابهة في " + esc(u.d) + " على " + y + " سنين." : "";
+    var bank = 1 + s.bankPct / 100;
+    var say2 = bank > me ? "وشهادة البنك بسعرها الحالي بتعمل أكتر من " + (better ? "الاتنين" : "الوحدة دي") + "."
+                         : "وبتكسب شهادة البنك بسعرها الحالي.";
 
-    M.growBars();
-    M.swap(d.getElementById("uName"));
-    M.swap(d.getElementById("uWhy"));
-    M.reveal();
+    var rows = [
+      ["هتدفع النهارده", f0(s.cost), ""],
+      ["قيمتها بعد " + y + " سنين", f0(s.endVal), "لو الحي فضل يطلع <bdi dir='ltr' class='n'>" + s.growth.toFixed(1) + "%</bdi> في السنة"],
+      ["الإيجار اللي هتاخده", s.rentTot ? f0(s.rentTot) : "مش محسوب",
+        s.rentTot ? "بعد 10% إدارة وشواغر، من غير زيادة" : "مفيش إيجار مرصود للوحدة دي لسه"]
+    ];
+    if (s.holdCost) rows.push(["مصاريف الاحتفاظ", "−" + f0(s.holdCost), "1% في السنة صيانة وضرايب تقديرية"]);
+    $("scenMore").innerHTML =
+      '<div class="p3-box" style="margin-top:22px"><p style="font-size:15px;line-height:26px">' + say + '</p>' +
+        '<p style="margin-top:6px;color:var(--muted)">' + say2 + '</p></div>' +
+      '<h3 style="margin:28px 0 4px;font-family:var(--disp);font-size:18px;font-weight:600">الحساب خطوة خطوة</h3>' +
+      rows.map(function (x) {
+        return '<div class="p3-cr"><span>' + x[0] + (x[2] ? '<small class="ok">' + x[2] + '</small>' : '') + '</span><b>' + x[1] + '</b></div>';
+      }).join("") +
+      '<div class="p3-cr" style="border:0;align-items:baseline"><span style="font-weight:700">مكسبك</span>' +
+        '<b style="font-size:22px;color:var(--sig)">' + f0(s.net) + ' <small style="font-size:13px;color:var(--muted)">' + M.pct0(s.totalPct) + '</small></b></div>' +
+      '<p class="p3-stamp" style="margin-top:12px;font-size:12.5px;line-height:21px">النمو ده المسجّل في ' + esc(u.d) +
+        ' نفسه، مش متوسط عام. الإيجار ثابت من غير زيادة. الشهادة <bdi dir="ltr" class="n">' + C.bankRate + '%</bdi> والدهب <bdi dir="ltr" class="n">' +
+        C.goldRate + '%</bdi> للمقارنة بس. ده حساب، مش وعد — والسوق ممكن يمشي عكسه.</p>';
   }
-  function zsum(id, t) { var e = d.getElementById(id); if (e) e.textContent = t; }
 
-  M.markSections();
-  picker(); ulist(); render(); M.zoomInit(); M.reveal();
+  /* ---------------- البدائل ---------------- */
+  function alternatives(u, ppm) {
+    var alts = D.UNITS.filter(function (x) { return x.d === u.d && x.id !== u.id && M.realPpm(x) < ppm; })
+      .sort(function (a, b) { return M.realPpm(a) - M.realPpm(b); }).slice(0, 3);
+    $("altNote").textContent = alts.length ? "بنفس القاعدة، في " + u.d + "، النهارده." : "";
+    $("alts").innerHTML = alts.length ? alts.map(function (x) { return row(x); }).join("")
+      : '<p class="p3-empty">دي أرخص وحدة مرصودة في ' + esc(u.d) + ' دلوقتي.</p>';
+  }
+
+  /* ---------------- مطابقة العملاء — للبروكر والأدمن بس ---------------- */
+  function matches(u) {
+    if (!M.can("pro")) return;
+    var ms = M.matchesFor(u);
+    $("matchSec").hidden = false;
+    $("matchNote").textContent = ms.length
+      ? ms.length + " عميل سجّل طلبه قبل ما الوحدة دي تنزل. كل شرط مكتوب اتحقق ولا لأ."
+      : "مفيش طلب مسجّل بينطبق عليها دلوقتي. المطابقة بتتعاد مع كل تحديث.";
+    $("match").innerHTML = ms.map(function (x) {
+      return '<div class="p3-row" style="align-items:flex-start"><span class="p3-m"><span class="t">' + esc(x.q.who) +
+        ' <span class="p3-tag">' + esc(x.q.tag) + '</span></span>' +
+        '<span class="s">' + x.m.reasons.map(function (r) {
+          return '<span class="' + (r[0] ? "up" : "dn") + '">' + (r[0] ? "✓" : "✕") + '</span> ' + esc(r[1]);
+        }).join(" · ") + '</span></span><span class="v">' + x.m.score + '%</span></div>';
+    }).join("");
+  }
 })(window, document);

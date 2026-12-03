@@ -4,143 +4,95 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>الوحدات · مناطق</title>
-<meta name="description" content="ملف الوحدة في مناطق: التكلفة الحقيقية، أركان الاستثمار الخمسة، سيناريو 5 سنين مقابل البنك والذهب، والعملاء اللي طلبهم ينطبق عليها.">
+<meta name="description" content="أشتريها ولا لأ؟ حكم مناطق على الوحدة، وهتدفع كام فعلاً، وحركة سعرها، ولو احتفظت بيها 5 سنين.">
 <meta name="theme-color" content="#07090C">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%2307090C'/%3E%3Cpath d='M3 21V8l9-5 9 5v13M9 21v-7h6v7' stroke='%23FF7A1A' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" href="assets/img/manateq-logo.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800&family=Noto+Kufi+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/css/manateq.css?v=20261124f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/manateq.css?v=20261203a">
 </head>
 <body>
 
 <header data-header></header>
 
-<main class="wrap">
-  <p class="crumb"><a href="index.html"><b>مناطق</b></a><i>/</i><b id="cReg">—</b><i>/</i><b id="cDist">—</b><i>/</i><b id="cU" class="sig">—</b></p>
-  <div class="head">
-    <div>
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
-        <div><p class="lbl" id="uCode">UNIT FILE</p><h1 id="uName">—</h1></div>
-        <span class="vd" id="uVd">—</span>
-      </div>
-      <p class="review" id="uWhy"></p>
-      <div class="srcrow" id="uChips"></div>
-      <div class="gal" id="gal"></div>
-      <p class="locknote" id="lockNote"></p>
-    </div>
-    <div>
-      <p class="lbl">الوحدة المحسوبة</p>
-      <p class="note" style="margin:8px 0 11px">السعر المعلن مش التكلفة. ده كل اللي هتدفعه فعلاً لحد ما المفتاح يبقى في إيدك.</p>
-      <div class="calc" id="calc"></div>
-      <div class="gap" id="gapNote"></div>
-    </div>
+<main class="p3">
+
+  <!-- الوحدة: أشتريها ولا لأ؟ -->
+  <div id="unitView" hidden>
+    <p class="p3-crumb"><button type="button" id="cReg">—</button> › <a id="cDist" href="#">—</a></p>
+    <h1 id="uName">—</h1>
+    <p class="p3-lead" id="uSub" style="margin-top:2px"></p>
+    <p class="p3-lead" id="uMeta" style="margin-top:6px;font-size:14px"></p>
+
+    <section style="margin-top:28px">
+      <p class="p3-stamp" style="margin:0;font-size:12.5px">حكم مناطق</p>
+      <div class="p3-word" id="vWord"></div>
+      <div class="p3-meter" id="meter" role="img"></div>
+      <p class="p3-why2" id="vWhy"></p>
+      <div class="p3-box row" id="vCash" hidden></div>
+    </section>
+
+    <section class="p3-sec">
+      <h2>هتدفع كام فعلاً؟</h2>
+      <p class="p3-sub" id="planNote" style="margin-bottom:4px"></p>
+      <div id="cost"></div>
+      <div class="p3-tot" id="tot"></div>
+      <div id="costNotes"></div>
+    </section>
+
+    <section class="p3-sec" id="histSec" hidden>
+      <h2>السعر اتحرّك إزاي؟</h2>
+      <p class="p3-sub">سعر المتر المعلن من المطوّر، من أول ما رصدناه لحد النهارده.</p>
+      <div class="p3-hist" id="hist" role="img"></div>
+      <p class="p3-why2" id="histSay" style="font-size:14.5px;line-height:24px"></p>
+      <p class="p3-stamp" id="histStamp"></p>
+    </section>
+
+    <section class="p3-sec">
+      <h2>الورق والإيجار</h2>
+      <ul class="p3-docs" id="docs" style="margin-top:8px"></ul>
+      <p class="p3-stamp" id="photos" style="margin-top:10px"></p>
+    </section>
+
+    <section class="p3-sec" id="scenSec">
+      <h2>لو احتفظت بيها 5 سنين</h2>
+      <p class="p3-sub" id="scenSub"></p>
+      <div class="p3-bars" id="bars"></div>
+      <div id="scenMore"></div>
+    </section>
+
+    <section class="p3-sec">
+      <h2>أرخص منها في نفس الحي</h2>
+      <p class="p3-sub" id="altNote"></p>
+      <div class="p3-list" id="alts"></div>
+    </section>
+
+    <section class="p3-sec" id="matchSec" hidden>
+      <h2>عملاء طلبهم ينطبق عليها</h2>
+      <p class="p3-sub" id="matchNote"></p>
+      <div class="p3-list" id="match"></div>
+    </section>
   </div>
 
-
-  <section>
-    <div class="rowhead">
-      <h2>أركان الاستثمار الخمسة</h2>
-    </div>
-    <div class="pil" id="pil"></div>
-  </section>
-
-  <div class="zc" id="zcScen" data-need="member">
-    <button class="zch" type="button" aria-expanded="false" aria-controls="zcScenB">
-      <span class="zct"><span class="lbl">MANATEQ · SCENARIO</span><b>سيناريو الاحتفاظ 5 سنين</b></span>
-      <span class="zcs" id="zcsScen">—</span>
-      <span class="zci" aria-hidden="true">+</span>
-    </button>
-    <div class="zcb" id="zcScenB"><div>
-  <section>
-    <div class="rowhead">
-      <h2>سيناريو الاحتفاظ 5 سنين</h2>
-      <p class="note">مش وعد. ده حساب على افتراضات مكتوبة صريحة — غيّر الافتراض يتغيّر الرقم، واللي بيخبّي افتراضاته بيبيعلك وهم.</p>
-    </div>
-    <div class="scen">
-      <div>
-        <p class="lbl">العائد الكلي بعد 5 سنين · مقابل البدائل</p>
-        <div id="cmp" style="margin-top:12px"></div>
-      </div>
-      <div>
-        <p class="lbl">تفكيك الحساب</p>
-        <div class="sl" id="sl"></div>
-        <p class="note" style="margin-top:11px" id="assump"></p>
-      </div>
-    </div>
-  </section>
-    </div></div>
+  <!-- من غير وحدة: كل وحدات المنطقة -->
+  <div id="listView" hidden>
+    <section style="padding-top:26px">
+      <h1 id="lTitle">الوحدات</h1>
+      <p class="p3-lead">كل وحدة بحكمها، مقارنة بمتوسط حيّها.</p>
+      <div class="p3-chips" id="lRegs" style="margin-top:16px"></div>
+      <div class="p3-list" id="lList" style="margin-top:16px"></div>
+    </section>
   </div>
 
-  <div class="zc" id="zcAlt">
-    <button class="zch" type="button" aria-expanded="false" aria-controls="zcAltB">
-      <span class="zct"><span class="lbl">MANATEQ · ALTERNATIVES</span><b>البدائل في نفس الحي</b></span>
-      <span class="zcs" id="zcsAlt">—</span>
-      <span class="zci" aria-hidden="true">+</span>
-    </button>
-    <div class="zcb" id="zcAltB"><div>
-  <section>
-    <div class="rowhead">
-      <h2>البدائل في نفس الحي</h2>
-    </div>
-    <div class="tw"><table><thead><tr>
-      <th>الكود</th><th>الوحدة</th><th>المساحة</th><th>التكلفة الحقيقية</th><th>متر حقيقي</th><th>العائد الصافي</th><th>التسليم</th><th>حكم مناطق</th>
-    </tr></thead><tbody id="altTb"></tbody></table></div>
-  </section>
-    </div></div>
-  </div>
-
-  <div class="zc" id="zcMatch" data-need="pro" data-hide>
-    <button class="zch" type="button" aria-expanded="false" aria-controls="zcMatchB">
-      <span class="zct"><span class="lbl">MANATEQ · MATCH</span><b>العملاء اللي طلبهم ينطبق على الوحدة</b></span>
-      <span class="zcs" id="zcsMatch">—</span>
-      <span class="zci" aria-hidden="true">+</span>
-    </button>
-    <div class="zcb" id="zcMatchB"><div>
-  <section>
-    <div class="rowhead">
-      <h2>العملاء اللي طلبهم ينطبق على الوحدة دي</h2>
-      <p class="note" id="mNote"></p>
-    </div>
-    <div class="mt" id="mt"></div>
-  </section>
-    </div></div>
-  </div>
-
-  <div class="zc" id="zcBrowse">
-    <button class="zch" type="button" aria-expanded="false" aria-controls="zcBrowseB">
-      <span class="zct"><span class="lbl">MANATEQ · BROWSE</span><b>تصفّح الوحدات</b></span>
-      <span class="zcs" id="zcsBrowse">—</span>
-      <span class="zci" aria-hidden="true">+</span>
-    </button>
-    <div class="zcb" id="zcBrowseB"><div>
-  <section id="browse">
-    <div class="rowhead">
-      <h2>تصفّح الوحدات</h2>
-      <p class="note">اختار منطقة تنزل على وحداتها، واضغط على أي وحدة ترجع لتفاصيلها فوق.</p>
-    </div>
-    <div class="picker" id="picker"></div>
-    <div class="cards" id="ulist"></div>
-  </section>
-    </div></div>
-  </div>
-
-
-
-
-
-
-
-
-
-
-  <div class="foot">
-    كل رقم هنا اتحسب بمعادلة منشورة، والبيانات الناقصة مكتوب إنها ناقصة — <a href="method.html" class="lnk">المنهجية كاملة</a>.
-  </div>
+  <footer class="p3-foot">
+    <p id="footRule"></p>
+    <div class="lk2"><a href="method.html">إزاي بنحكم؟</a><a href="method.html">للمطوّر: توضيح على الحكم</a></div>
+  </footer>
 </main>
 
-<script src="assets/js/api.js?v=20261124f"></script>
-<script src="assets/js/data.js?v=20261124f"></script>
-<script src="assets/js/core.js?v=20261124f"></script>
-<script src="assets/js/page-units.js?v=20261124f"></script>
+<script src="assets/js/api.js?v=20261203a"></script>
+<script src="assets/js/data.js?v=20261203a"></script>
+<script src="assets/js/core.js?v=20261203a"></script>
+<script src="assets/js/page-units.js?v=20261203a"></script>
 </body>
 </html>

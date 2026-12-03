@@ -456,7 +456,7 @@
       '<p class="lbl">MANATEQ · ' + label + '</p>' +
       '<h2>أنهي منطقة؟</h2>' +
       '<p class="gnote">' +
-        (page === "index.html" ? "تقرير كامل للمنطقة: أحياؤها ومطوّروها والمعروض فيها."
+        (page === "index.html" ? "هتشوف أحياءها، والمتر في كل حي، وفين الفرص دلوقتي."
          : page === "projects.html" ? "هتشوف مشاريع المنطقة دي بس — كل مشروع بسعر متره الحقيقي مقابل حيّه."
          : "هتشوف الوحدات المرصودة في المنطقة دي بس — كل وحدة بحكمها وسبب حكمها.") +
       '</p>' +
@@ -489,6 +489,7 @@
       if (!b) return;
       var r = b.dataset.r;
       /* نفس الصفحة ونفس المنطقة؟ مفيش داعي نعيد التحميل */
+      if (page === "index.html") { close(); setTimeout(function () { districtSheet(r); }, 230); return; }
       if (here && now === r) { close(); return; }
       w.location.href = page + "?r=" + encodeURIComponent(r);
     });
@@ -715,11 +716,10 @@
 
   /* ---------- الهيكل المشترك ---------- */
   var NAV = [
-    ["01", "المناطق", "index.html"],
-    ["02", "المشاريع", "projects.html"],
-    ["03", "الوحدات", "units.html"],
-    ["04", "نبض السوق", "pulse.html"],
-    ["05", "المنهجية", "method.html"]
+    ["المناطق", "index.html"],
+    ["المشاريع", "projects.html"],
+    ["الوحدات", "units.html"],
+    ["نبض السوق", "pulse.html"]
   ];
   function buildHeader(active) {
     var host = d.querySelector("[data-header]");
@@ -727,17 +727,14 @@
     host.className = "bar";
     host.innerHTML =
       '<div class="wrap">' +
-      '<span class="tick"><span class="bl"></span><span id="mqClock" class="n">00:00:00</span> · CAI</span>' +
       '<button class="thm" id="mqTheme" type="button" aria-label="تغيير الثيم"></button>' +
       authBtn() +
-      '<nav class="tabs">' + NAV.map(function (x) {
-        return '<a href="' + x[2] + '"' + (x[2] === active ? ' class="on" aria-current="page"' : '') +
-          '><i class="c">' + x[0] + '</i> ' + x[1] + '</a>';
+      '<nav class="tabs" aria-label="أقسام الموقع">' + NAV.map(function (x) {
+        return '<a href="' + x[1] + '"' + (x[1] === active ? ' class="on" aria-current="page"' : '') +
+          '>' + x[0] + '</a>';
       }).join("") + '</nav>' +
-      '<a class="brand" href="index.html">' +
-      '<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">' +
-      '<path d="M3 21V8l9-5 9 5v13" stroke="#FF7A1A" stroke-width="2.6" fill="none"/>' +
-      '<path d="M9 21v-7h6v7" stroke="#FF7A1A" stroke-width="2.6" fill="none"/></svg>' +
+      '<a class="brand" href="index.html" aria-label="مناطق — الرئيسية">' +
+      '<span class="mk" aria-hidden="true"></span>' +
       '<span class="bn">Manateq<i>investment</i></span></a>' +
       '</div>';
     bindTheme();
@@ -787,7 +784,7 @@
      بتفضل في سطر العربي. لو السطر كله اتعمل ltr، الوحدات بتلزق في
      الرقم الغلط وتتقرا بالعكس. */
   function qty(v, unit) {
-    return '<span class="a3-q"><bdi class="n">' + v + "</bdi>" + (unit ? " " + unit : "") + "</span>";
+    return '<span class="a3-q"><bdi dir="ltr" class="n">' + v + "</bdi>" + (unit ? " " + unit : "") + "</span>";
   }
 
   /* عدّاد المشاهدات: بنقول لخط الاستقبال إن ملف المشروع ده اتفتح.
@@ -887,6 +884,105 @@
     });
   }
 
+  /* ============================================================
+     الواجهة الجديدة: منطقة ← حي ← وحدة
+     ============================================================ */
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+  function oppCount(region, dist) {
+    return D.UNITS.filter(function (u) {
+      return (!region || u.r === region) && (!dist || u.d === dist) && verdict(u)[0] === "فرصة";
+    }).length;
+  }
+  function oppWord(n) {
+    if (!n) return "مفيش فرص دلوقتي";
+    if (n === 1) return "فرصة واحدة";
+    if (n === 2) return "فرصتين";
+    return n + (n <= 10 ? " فرص" : " فرصة");
+  }
+  /* خصم الكاش من خطط المشروع — نفس الوحدة ليها سعرين، ومحدش بيقولها */
+  function cashOf(u) {
+    var pr = u.proj ? projectById(u.proj) : null;
+    var plan = pr && (pr.p.plans || []).filter(function (x) { return x[5] === "cash" && x[4] > 0; })[0];
+    if (!plan) return null;
+    var price = u.p * (1 - plan[4] / 100);
+    var c = price + (u.maint ? price * u.maint / 100 : 0) + (u.club || 0) + (u.garage || 0);
+    var b = districtPpm(u.r, u.d);
+    return { disc: plan[4], price: price, cost: c, ppm: c / u.a, vs: (c / u.a - b) / b * 100 };
+  }
+  /* مكان الرقم على مؤشر الحكم: من −30% (يمين) لـ +30% (شمال) */
+  /* نسبة مقرّبة بعلامة سالب حقيقية: «−32%» و«+19%» */
+  function pct0(v) {
+    var r = Math.round(v);
+    return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r) + "%";
+  }
+  /* العنوان بالرقم بتاعه ملوّن ومعزول عن اتجاه الجملة */
+  /* الإنجليزي والتواريخ جوّه جملة عربي: كل حتة معزولة عشان متتقلبش.
+     «Verona · 3 غرف» من غيرها بتتقري «3 · Verona غرف»، و«12 Aug 2026»
+     بتبقى «Aug 2026 12». */
+  var LATIN = /(\d{1,2} [A-Z][a-z]{2}(?: \d{4})?|[A-Za-z][A-Za-z0-9.&'\-]*(?: [A-Za-z0-9][A-Za-z0-9.&'\-]*)*)/g;
+  function bd(t) {
+    return String(t == null ? "" : t).split(LATIN).map(function (p, i) {
+      return i % 2 ? '<bdi dir="ltr">' + esc(p) + '</bdi>' : esc(p);
+    }).join("");
+  }
+  function headline(e) {
+    var h = String(e.h || ""), bare = String(e.fig || "").replace(/^[+−-]/, "");
+    var at = bare ? h.indexOf(bare) : -1;
+    if (at < 0) return bd(h);
+    return bd(h.slice(0, at)) + '<bdi dir="ltr" class="n">' + esc(bare) + '</bdi>' + bd(h.slice(at + bare.length));
+  }
+  function meterPos(v) { return Math.max(2, Math.min(98, (v + 30) / 60 * 100)); }
+  var VDC = { "فرصة": "o", "متضخّم": "b", "محايد": "n", "انتظر": "n" };
+
+  /* نافذة أحياء المنطقة: كل حي بسعر متره وعدد فرصه */
+  function districtSheet(region) {
+    var R = D.REGIONS[region];
+    if (!R || d.querySelector(".gate.p3s")) return;
+    var el = d.createElement("div");
+    el.className = "gate p3s";
+    var n = oppCount(region);
+    el.innerHTML =
+      '<div class="p3-sheet" role="dialog" aria-modal="true" aria-labelledby="p3sT">' +
+      '<div class="p3-hdl" aria-hidden="true"></div>' +
+      '<div class="top"><h2 id="p3sT">' + esc(region) + '</h2>' +
+      '<button class="p3-x" type="button" aria-label="قفل"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>' +
+      '<p class="p3-sub" style="margin:0">متوسط <bdi dir="ltr" class="n">' + f0(R.ppm) + '</bdi> ج/م² · ' +
+        (n ? '<b class="up">' + oppWord(n) + '</b> دلوقتي' : 'مفيش فرص دلوقتي') + ' · اختار الحي</p>' +
+      '<div class="p3-dlist">' + R.districts.map(function (x) {
+        var k = oppCount(region, x[0]);
+        return '<a class="p3-drow" href="' + LINK.district(x[0]) + '">' +
+          '<span class="nm">' + esc(x[0]) + (x[4] ? ' <small class="mut">تقديري</small>' : '') + '</span>' +
+          '<span class="oc' + (k ? '' : ' no') + '">' + (k ? (k === 1 ? "فرصة" : k + " فرصة") : "مفيش دلوقتي") + '</span>' +
+          '<bdi dir="ltr" class="pp">' + f0(x[1]) + '</bdi>' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>';
+      }).join("") + '</div>' +
+      '<div class="links"><a class="p3-sm" href="projects.html?r=' + encodeURIComponent(region) + '">مشاريع ' + esc(region) + '</a>' +
+      '<a class="p3-sm" href="units.html?r=' + encodeURIComponent(region) + '">كل وحدات ' + esc(region) + '</a></div>' +
+      '<p class="p3-stamp">المتر بالجنيه · متوسط الحي · فرصة = أقل من المتوسط بـ<bdi dir="ltr" class="n">' +
+        Math.abs(C.rules.oppPct) + '%</bdi> أو أكتر</p>' +
+      '</div>';
+    d.body.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add("in"); });
+    function close() { el.classList.remove("in"); d.removeEventListener("keydown", kd); setTimeout(function () { el.remove(); }, 240); }
+    function kd(e) { if (e.key === "Escape") close(); }
+    el.querySelector(".p3-x").onclick = close;
+    el.onclick = function (e) { if (e.target === el) close(); };
+    d.addEventListener("keydown", kd);
+    setTimeout(function () { var f = el.querySelector(".p3-drow"); if (f) f.focus(); }, 140);
+  }
+
+  /* رسالة صغيرة تحت */
+  function toast(text) {
+    var old = d.querySelector(".toast"); if (old) old.remove();
+    var el = d.createElement("div"); el.className = "toast"; el.textContent = text;
+    d.body.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add("in"); });
+    setTimeout(function () { el.classList.remove("in"); setTimeout(function () { el.remove(); }, 300); }, 3400);
+  }
+
   w.MQ = {
     D: D, CONFIG: C,
     f0: f0, pc: pc,
@@ -908,6 +1004,8 @@
     buildHeader: buildHeader, buildAdminHeader: buildAdminHeader, markSections: markSections, renderProof: renderProof,
     tier: tier, setTier: setTier, can: can, val: val, gateModal: gateModal,
     regionModal: regionModal, REGPAGES: REGPAGES, zoomInit: zoomInit, trail: trail,
-    countView: countView, qty: qty
+    countView: countView, qty: qty,
+    esc: esc, bd: bd, pct0: pct0, headline: headline, oppCount: oppCount, oppWord: oppWord, cashOf: cashOf, meterPos: meterPos, VDC: VDC,
+    districtSheet: districtSheet, toast: toast
   };
 })(window, document);

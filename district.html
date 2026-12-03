@@ -3,175 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ملف الحي · مناطق</title>
-<meta name="description" content="ملف الحي في مناطق: ليه سعره كده، مشاريعه، وحداته، ومقارنته بجيرانه — بأدلة وأرقام مصدرها عقود ورسائل مؤرخة.">
+<title>سعر المتر في الحي · مناطق</title>
+<meta name="description" content="سعر المتر في الحي النهارده، وليه سعره كده، واللي بيتباع فيه دلوقتي بحكم مناطق.">
 <meta name="theme-color" content="#07090C">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%2307090C'/%3E%3Cpath d='M3 21V8l9-5 9 5v13M9 21v-7h6v7' stroke='%23FF7A1A' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" href="assets/img/manateq-logo.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800&family=Noto+Kufi+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="assets/css/manateq.css?v=20261124f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/manateq.css?v=20261203a">
 </head>
 <body>
 
 <header data-header></header>
 
-<main class="wrap">
-  <p class="crumb"><a href="index.html"><b>مناطق</b></a><i>/</i><a id="cRegLink"><b id="cReg">—</b></a><i>/</i><b id="cDist" class="sig">—</b></p>
+<main class="p3">
+  <p class="p3-crumb"><button type="button" id="cReg">—</button> › <span id="cDist">—</span></p>
+  <h1 id="dName">—</h1>
+  <p class="p3-lead" style="margin-top:2px">المتر هنا بكام، وليه؟</p>
 
-  <div class="head">
-    <div>
-      <p class="lbl" id="dCode">DISTRICT FILE</p>
-      <h1 id="dName">—</h1>
-      <p class="review" id="dBrief"></p>
-      <div class="srcrow" id="dChips"></div>
-      <div class="kpi">
-        <div><p class="l">سعر المتر</p><p class="v sig" id="kPpm">—</p></div>
-        <div><p class="l">مقابل المنطقة</p><p class="v" id="kVs">—</p></div>
-        <div><p class="l">العائد الصافي</p><p class="v up" id="kY">—</p></div>
-        <div><p class="l">أفق السيولة</p><p class="v" id="kLiq">—</p></div>
-      </div>
-    </div>
-    <div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <p class="lbl">ليه سعره كده</p>
-        <button class="allbtn" type="button" id="allBtn" aria-pressed="false">افتح الكل</button>
-      </div>
-      <p class="note" style="margin:8px 0 12px">السعر مش رقم نزل من السما. اضغط على أي سبب يفتحلك تفسيره.</p>
-      <div class="ev" id="why"></div>
-      <div class="gap" id="watch" style="margin-top:14px"></div>
-    </div>
-  </div>
+  <div class="p3-fig"><b id="kPpm">—</b><span>جنيه للمتر</span></div>
+  <p class="p3-stamp" id="kStamp"></p>
+  <div class="p3-mini" id="mini"></div>
+  <p class="p3-lead" id="brief" style="margin-top:18px"></p>
 
+  <section class="p3-sec">
+    <h2>ليه السعر كده؟</h2>
+    <div id="why" style="margin-top:4px"></div>
+    <div class="p3-box warn" id="watch"></div>
+    <div class="p3-box" id="best"></div>
+  </section>
 
-  <div class="zc" id="zcFit">
-    <button class="zch" type="button" aria-expanded="false" aria-controls="zcFitB">
-      <span class="zct"><span class="lbl">MANATEQ · FIT</span><b>مناسب لمين</b></span>
-      <span class="zcs" id="zcsFit">—</span>
-      <span class="zci" aria-hidden="true">+</span>
+  <section class="p3-sec">
+    <h2>اللي بيتباع هنا دلوقتي</h2>
+    <p class="p3-sub" id="uNote"></p>
+    <div class="p3-list" id="units"></div>
+    <button class="p3-btn" type="button" id="notify">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <span>بلّغني لما تنزل فرصة هنا</span>
     </button>
-    <div class="zcb" id="zcFitB"><div>
-  <section>
-    <div class="rowhead">
-      <h2>مناسب لمين</h2>
-    </div>
-    <div class="two">
-      <div>
-        <p class="lbl">المشتري المناسب</p>
-        <p class="review" id="best" style="margin-top:9px"></p>
-      </div>
-      <div>
-        <p class="lbl">الحي مقابل جيرانه</p>
-        <p class="note" style="margin:8px 0 10px">نفس المنطقة، أحياء مختلفة. اضغط على أي حي عشان تفتح ملفه.</p>
-        <div class="tw" style="border:0"><table style="min-width:0"><tbody id="sibs"></tbody></table></div>
-      </div>
-    </div>
-  </section>
-    </div></div>
-  </div>
-
-  <section id="opps">
-    <div class="rowhead">
-      <h2>فرص الحي</h2>
-    </div>
-    <div class="cards" id="oppCards"></div>
   </section>
 
-  <div class="zc" id="zcRes">
-    <button class="zch" type="button" aria-expanded="false" aria-controls="zcResB">
-      <span class="zct"><span class="lbl">MANATEQ · RESALE</span><b>ريسيل من الملاك</b></span>
-      <span class="zcs" id="zcsRes">—</span>
-      <span class="zci" aria-hidden="true">+</span>
-    </button>
-    <div class="zcb" id="zcResB"><div>
-  <section>
-    <div class="rowhead">
-      <h2>ريسيل من الملاك</h2>
-      <p class="note">وحدات جاهزة بعقود مسجّلة واستلام فوري — وبعائد إيجاري محسوب على التكلفة الحقيقية.</p>
-    </div>
-    <div class="tw"><table><thead><tr>
-      <th>الكود</th><th>الوحدة</th><th>المساحة</th><th>التكلفة الحقيقية</th><th>متر حقيقي</th><th>مقابل الحي</th><th>العائد الصافي</th><th>حكم مناطق</th>
-    </tr></thead><tbody id="resTb"></tbody></table></div>
+  <section class="p3-sec" id="projSec" hidden>
+    <h2>مشاريع في الحي</h2>
+    <p class="p3-sub">المتر الحقيقي لكل مشروع مقابل متوسط الحي.</p>
+    <div class="p3-list" id="projs"></div>
   </section>
-    </div></div>
-  </div>
 
-  <div class="zc" id="zcOff">
-    <button class="zch" type="button" aria-expanded="false" aria-controls="zcOffB">
-      <span class="zct"><span class="lbl">MANATEQ · PRIMARY</span><b>وحدات المطوّرين</b></span>
-      <span class="zcs" id="zcsOff">—</span>
-      <span class="zci" aria-hidden="true">+</span>
-    </button>
-    <div class="zcb" id="zcOffB"><div>
-  <section>
-    <div class="rowhead">
-      <h2>وحدات المطوّرين</h2>
-    </div>
-    <div class="tw"><table><thead><tr>
-      <th>الكود</th><th>الوحدة</th><th>المطوّر</th><th>المساحة</th><th>التكلفة الحقيقية</th><th>متر حقيقي</th><th>مقابل الحي</th><th>التسليم</th><th>حكم مناطق</th>
-    </tr></thead><tbody id="offTb"></tbody></table></div>
+  <section class="p3-sec" id="evSec" hidden>
+    <h2>آخر حركة في الحي</h2>
+    <div id="evs"></div>
   </section>
-    </div></div>
-  </div>
 
-  <div class="zc" id="zcProj">
-    <button class="zch" type="button" aria-expanded="false" aria-controls="zcProjB">
-      <span class="zct"><span class="lbl">MANATEQ · PROJECTS</span><b>مشاريع الحي</b></span>
-      <span class="zcs" id="zcsProj">—</span>
-      <span class="zci" aria-hidden="true">+</span>
-    </button>
-    <div class="zcb" id="zcProjB"><div>
-  <section>
-    <div class="rowhead">
-      <h2>مشاريع الحي</h2>
-      <p class="note" id="projNote"></p>
-    </div>
-    <div class="cards" id="projs"></div>
+  <section class="p3-sec">
+    <h2 style="font-size:18px;margin-bottom:12px">أحياء جنبها</h2>
+    <div class="p3-chips" id="sibs"></div>
   </section>
-    </div></div>
-  </div>
 
-  <div class="zc" id="zcMap">
-    <button class="zch" type="button" aria-expanded="false" aria-controls="zcMapB">
-      <span class="zct"><span class="lbl">MANATEQ · MAP</span><b>الحي على الخريطة</b></span>
-      <span class="zcs" id="zcsMap">—</span>
-      <span class="zci" aria-hidden="true">+</span>
-    </button>
-    <div class="zcb" id="zcMapB"><div>
-  <section>
-    <div class="mapwrap">
-      <div class="maphead">
-        <h2>الحي على الخريطة</h2>
-        <p class="mapnote">الحي متعلّم، وجيرانه حواليه بسعر مترهم · اضغط على أي نقطة تشوف الوحدة</p>
-      </div>
-      <div class="mapbox" id="map"></div>
-      <p class="mapcap">حدود الأحياء <b>تقريبية</b> للتوجيه البصري، ومواقع الوحدات تقريبية لحماية خصوصية الملاك.</p>
-    </div>
-  </section>
-    </div></div>
-  </div>
-
-
-
-
-
-
-
-
-
-
-
-
-  <div class="foot">
-    سعر متر الحي من المعروض والعقود المسجّلة، والعيّنة الصغيرة متعلّمة <b>تقديري</b> — <a href="method.html" class="lnk">المنهجية كاملة</a>.
-  </div>
+  <footer class="p3-foot">
+    <p>سعر متر الحي من العقود والأسعار المرصودة، والعيّنة الصغيرة متعلّمة «تقديري». مناطق بتحكم على الرقم، مش على المطوّر.</p>
+    <div class="lk2"><a href="method.html">إزاي بنحكم؟</a><a href="pulse.html">نبض السوق</a></div>
+  </footer>
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="assets/js/api.js?v=20261124f"></script>
-<script src="assets/js/data.js?v=20261124f"></script>
-<script src="assets/js/core.js?v=20261124f"></script>
-<script src="assets/js/map.js?v=20261124f"></script>
-<script src="assets/js/page-district.js?v=20261124f"></script>
+<script src="assets/js/api.js?v=20261203a"></script>
+<script src="assets/js/data.js?v=20261203a"></script>
+<script src="assets/js/core.js?v=20261203a"></script>
+<script src="assets/js/page-district.js?v=20261203a"></script>
 </body>
 </html>

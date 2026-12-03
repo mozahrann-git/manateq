@@ -3,262 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مناطق · استخبارات الاستثمار العقاري</title>
-<meta name="description" content="مناطق · منصة استخبارات الاستثمار العقاري في مصر. التكلفة الحقيقية للوحدة، مقارنة بمتوسط الحي نفسه، بحكم منشور ومصدر مؤرخ.">
+<title>مناطق · عايز تستثمر فين؟</title>
+<meta name="description" content="مناطق: سعر المتر في كل حي، والفرص اللي أقل من متوسط حيّها، وأسعار المطوّرين أول بأول — بحكم بقاعدة منشورة.">
 <meta name="theme-color" content="#07090C">
-<meta property="og:title" content="مناطق · استخبارات الاستثمار العقاري">
-<meta property="og:description" content="السوق مليان أرقام. إحنا بنقولك الرقم الصح.">
+<meta property="og:title" content="مناطق · عايز تستثمر فين؟">
+<meta property="og:description" content="سعر المتر في كل حي، وفين الفرص دلوقتي.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%2307090C'/%3E%3Cpath d='M3 21V8l9-5 9 5v13M9 21v-7h6v7' stroke='%23FF7A1A' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" href="assets/img/manateq-logo.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800&family=Noto+Kufi+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/css/leaflet.css?v=20261124f">
-<link rel="stylesheet" href="assets/css/manateq.css?v=20261124f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/manateq.css?v=20261203a">
 </head>
 <body>
 
 <header data-header></header>
 
-<main class="wrap">
-  <div class="pickhead">
-    <h2>ابدأ من المنطقة</h2>
-    <p class="note">كل منطقة ملف كامل: أحياؤها، مطوّروها بأدلتهم، والمعروض فيها بحكم منشور. مفيش مشروع ولا وحدة بره منطقتها.</p>
-  </div>
-  <div class="picker" id="picker"></div>
+<main class="p3">
+  <a class="p3-live" id="live" href="pulse.html" hidden></a>
 
-  <div class="zc" id="zcClaim">
-    <button class="zch" type="button" aria-expanded="false" aria-controls="zcClaimB">
-      <span class="zct">
-        <span class="lbl">MANATEQ · REAL ESTATE INVESTMENT INTELLIGENCE</span>
-        <b>استخبارات الاستثمار العقاري</b>
-      </span>
-      <span class="zcs">ستة محاور للمنطقة مقابل متوسط الأربعة</span>
-      <span class="zci" aria-hidden="true">+</span>
-    </button>
-    <div class="zcb" id="zcClaimB"><div>
-      <div class="claim">
-        <div>
-          <p class="note" style="margin:0">سعر الدخول، العائد الصافي، السيولة، الطلب، النمو، والمعروض — كل محور برقمه الحقيقي، والشكل الرمادي هو متوسط الأربع مناطق.</p>
-        </div>
-        <div class="hexwrap" id="hexa"></div>
-      </div>
-    </div></div>
-  </div>
-
-  <div class="zc" id="zcMap">
-    <button class="zch" type="button" aria-expanded="false" aria-controls="zcMapB">
-      <span class="zct">
-        <span class="lbl">MANATEQ · MAP</span>
-        <b>خريطة <span id="mapRegH" class="sig">المنطقة</span></b>
-      </span>
-      <span class="zcs">كل حي بلون سعر متره · كل وحدة على مكانها</span>
-      <span class="zci" aria-hidden="true">+</span>
-    </button>
-    <div class="zcb" id="zcMapB"><div>
-    <div class="mapwrap">
-      <div class="maphead">
-        <h2>خريطة <span id="mapReg" class="sig">—</span></h2>
-        <p class="mapnote">اضغط على أي حي تفتح ملفه · اضغط على أي نقطة تشوف الوحدة</p>
-      </div>
-      <div class="mapbox" id="map"></div>
-      <div class="maplegend">
-        <span class="lg"><b>سعر المتر:</b></span>
-        <span class="lg"><i class="sw" style="background:rgba(255,122,26,.14)"></i>أرخص</span>
-        <span class="lg"><i class="sw" style="background:rgba(255,122,26,.34)"></i></span>
-        <span class="lg"><i class="sw" style="background:rgba(255,122,26,.52)"></i>أغلى</span>
-        <span class="lg" style="margin-inline-start:14px"><b>الوحدات:</b></span>
-        <span class="lg"><i style="border-color:#3AD483"></i>فرصة</span>
-        <span class="lg"><i style="border-color:#F2B233"></i>محايد</span>
-        <span class="lg"><i style="border-color:#FF5E55"></i>متضخّم</span>
-      </div>
-      <p class="mapcap">حدود الأحياء <b>تقريبية</b> ومرسومة للتوجيه البصري — مش حدود مساحية رسمية. مواقع الوحدات تقريبية كمان لحماية خصوصية الملاك، والعنوان الدقيق بيتقال بعد تأكيد المعاينة.</p>
-    </div>
-    </div></div>
-  </div>
-
-  <section>
-    <div class="rowhead">
-      <h2>أحياء المنطقة</h2>
-      <p class="note">اضغط على أي حي تفتح ملفه الكامل. اللي عيّنته صغيرة متعلّم <b>تقديري</b>.</p>
-    </div>
-    <div class="tw"><table><thead><tr>
-      <th>الحي</th><th>سعر المتر</th><th>مقابل المنطقة</th><th>العائد الصافي</th><th>مؤشر الطلب</th><th>الحالة</th><th></th>
-    </tr></thead><tbody id="dTb"></tbody></table></div>
+  <section style="padding-top:28px">
+    <h1>عايز تستثمر فين؟</h1>
+    <p class="p3-lead">اختار منطقة، وهنوريك المتر بكام في كل حي، وفين الفرص دلوقتي.</p>
+    <div class="p3-regs" id="regs"></div>
   </section>
 
-  <div class="zc" id="zcDevs">
-    <button class="zch" type="button" aria-expanded="false" aria-controls="zcDevsB">
-      <span class="zct"><span class="lbl">MANATEQ · DEVELOPERS</span><b>المطوّرون داخل المنطقة</b></span>
-      <span class="zcs" id="zcsDevs">—</span>
-      <span class="zci" aria-hidden="true">+</span>
-    </button>
-    <div class="zcb" id="zcDevsB"><div>
-  <section>
-    <div class="rowhead">
-      <h2>المطوّرون داخل المنطقة</h2>
-      <p class="note">التصنيف مش رأي — ده حصيلة أدلة. اضغط على أي مطوّر تفتح ملفه: أوراقه، نسب إنجازه، سلوكه السعري، ووحداته.</p>
-    </div>
-    <div class="devs" id="devs"></div>
-  </section>
-    </div></div>
-  </div>
-
-
-  <div class="zc" id="zcRes">
-    <button class="zch" type="button" aria-expanded="false" aria-controls="zcResB">
-      <span class="zct"><span class="lbl">MANATEQ · RESALE</span><b>ريسيل من الملاك</b></span>
-      <span class="zcs" id="zcsRes">—</span>
-      <span class="zci" aria-hidden="true">+</span>
-    </button>
-    <div class="zcb" id="zcResB"><div>
-  <section>
-    <div class="rowhead">
-      <h2>ريسيل من الملاك</h2>
-      <p class="note">جاهزة بعقود مسجّلة — ودي اللي ليها عائد إيجاري محسوب دلوقتي.</p>
-    </div>
-    <div class="tw"><table><thead><tr>
-      <th>الكود</th><th>الوحدة</th><th>الحي</th><th>المساحة</th><th>التكلفة الحقيقية</th><th>متر حقيقي</th>
-      <th>مقابل الحي</th><th>العائد الصافي</th><th>حكم مناطق</th>
-    </tr></thead><tbody id="resTb"></tbody></table></div>
-  </section>
-    </div></div>
-  </div>
-
-
-  <div class="zc" id="zcOff">
-    <button class="zch" type="button" aria-expanded="false" aria-controls="zcOffB">
-      <span class="zct"><span class="lbl">MANATEQ · PRIMARY</span><b>وحدات المطوّرين</b></span>
-      <span class="zcs" id="zcsOff">—</span>
-      <span class="zci" aria-hidden="true">+</span>
-    </button>
-    <div class="zcb" id="zcOffB"><div>
-  <section>
-    <div class="rowhead">
-      <h2>وحدات المطوّرين</h2>
-      <p class="note" id="uNote"></p>
-    </div>
-    <div class="tw"><table><thead><tr>
-      <th>الكود</th><th>الوحدة</th><th>المطوّر</th><th>الحي</th><th>المساحة</th><th>التكلفة الحقيقية</th>
-      <th>متر حقيقي</th><th>مقابل الحي</th><th>التسليم</th><th>حكم مناطق</th>
-    </tr></thead><tbody id="offTb"></tbody></table></div>
-  </section>
-    </div></div>
-  </div>
-
-
-  <div class="zc" id="zcPulse">
-    <button class="zch" type="button" aria-expanded="false" aria-controls="zcPulseB">
-      <span class="zct"><span class="lbl">MANATEQ · PULSE</span><b>نبض المنطقة</b></span>
-      <span class="zcs" id="zcsPulse">—</span>
-      <span class="zci" aria-hidden="true">+</span>
-    </button>
-    <div class="zcb" id="zcPulseB"><div>
-  <section id="pulseTeaser">
-    <div class="rowhead">
-      <h2>نبض <span id="pulseReg"></span></h2>
-      <p class="note">أهم اللي وصلنا من جروبات المطوّرين النهاردة. التفاصيل الكاملة ومترجمة للمستثمر والمشتري والبروكر في <a href="pulse.html" class="lnk">نبض السوق</a>.</p>
-    </div>
-    <div class="feed" id="pulse"></div>
-    <a class="b1" href="pulse.html" style="display:inline-block;margin-top:13px;text-decoration:none">افتح نبض السوق كامل ←</a>
-  </section>
-    </div></div>
-  </div>
-
-
-  <div class="zc" id="zcProof">
-    <button class="zch" type="button" aria-expanded="false" aria-controls="zcProofB">
-      <span class="zct"><span class="lbl">MANATEQ · PROOF</span><b>البرهان · ليه كل مقارنة في السوق غلط</b></span>
-      <span class="zcs" id="zcsProof">—</span>
-      <span class="zci" aria-hidden="true">+</span>
-    </button>
-    <div class="zcb" id="zcProofB"><div>
-  <section>
-    <div class="proof">
-      <div class="pin">
-        <p class="lbl">البرهان · رسالة واحدة من جروب مطوّر</p>
-        <h2 style="margin-top:9px">نفس الوحدة. تلات أسعار متر. فرق 49%.</h2>
-        <p class="note" style="margin-top:9px">دي رسالة حقيقية وصلت من جروب مطوّر لوحدة 130 م² في التوسعات الشرقية. السوق كله بيقارن بالرقم الأول، وده السبب اللي خلّى كل مقارنة في السوق غلط.</p>
-      </div>
-      <div class="reads" id="reads"></div>
-      <p class="out">
-        الرقم الوحيد اللي يتقارن هو التالت: <b>السعر اللي هتدفعه فعلاً ÷ المساحة</b>. البروكر بيقول «58 ألف المتر»، والعميل بيقارنه بمشروع تاني محسوب بطريقة تالتة، والنتيجة إن الاتنين بيتفاوضوا على وهم. مناطق بتنشر الحساب ومصدره، فمفيش مجال للتلاعب — ولا حتى من غير قصد.
-      </p>
-    </div>
-  </section>
-    </div></div>
-  </div>
-
-
-  <section id="oppSec">
-    <div class="rowhead">
-      <h2>فرص مناطق في <span id="oppReg" class="sig">—</span></h2>
-      <p class="note">الوحدات اللي عدّت القاعدة المنشورة. مفيش فرصة بتدخل هنا من غير دليل — واضغط على أي واحدة تفتح ملفها الكامل.</p>
-    </div>
-    <div class="opps" id="opps"></div>
+  <section class="p3-sec">
+    <div class="p3-head"><h2>فرص الأسبوع</h2><small>بتتحدّث كل خميس</small></div>
+    <p class="p3-sub" id="oppNote"></p>
+    <div class="p3-list" id="opps"></div>
   </section>
 
-  <div class="zc" id="zcReq">
-    <button class="zch" type="button" aria-expanded="false" aria-controls="zcReqB">
-      <span class="zct"><span class="lbl">MANATEQ · REQUEST</span><b>سجّل طلبك</b></span>
-      <span class="zcs" id="zcsReq">—</span>
-      <span class="zci" aria-hidden="true">+</span>
-    </button>
-    <div class="zcb" id="zcReqB"><div>
-  <section id="request">
-    <div class="rowhead">
-      <h2>سجّل طلبك</h2>
-      <p class="note">عشان لما تنزل وحدة مطابقة من أي جروب، تكون أنت أول واحد يعرف — قبل ما تتنشر.</p>
-    </div>
-    <div class="req">
-      <div>
-        <div class="fld"><span class="lbl">المنطقة</span><div class="seg" id="qReg"></div></div>
-        <div class="fld"><span class="lbl">الغرض</span><div class="seg" id="qNeed">
-          <button type="button" data-v="عائد" aria-pressed="true">استثمار بعائد</button>
-          <button type="button" data-v="سكن" aria-pressed="false">سكن</button>
-        </div></div>
-        <div class="fld"><span class="lbl">الاستلام</span><div class="seg" id="qDel">
-          <button type="button" data-v="أي" aria-pressed="true">مايفرقش</button>
-          <button type="button" data-v="فوري" aria-pressed="false">فوري بس</button>
-        </div></div>
-        <div class="fld">
-          <span class="lbl">أقصى ميزانية</span>
-          <input class="rng" id="qBud" type="range" min="1500000" max="15000000" step="50000" value="3500000" aria-label="أقصى ميزانية">
-          <div class="rv"><b id="qBudV">0</b><span>جنيه · التكلفة الحقيقية مش السعر المعلن</span></div>
-        </div>
-        <div class="fld" style="margin-bottom:0">
-          <span class="lbl">أقل مساحة</span>
-          <input class="rng" id="qArea" type="range" min="70" max="260" step="5" value="110" aria-label="أقل مساحة">
-          <div class="rv"><b id="qAreaV">0</b><span>متر مربع</span></div>
-        </div>
-      </div>
-      <div>
-        <div class="res">
-          <p class="lbl">ينطبق على طلبك دلوقتي</p>
-          <p class="big" id="hitN" style="margin-top:9px">0</p>
-          <p class="cap" id="hitCap"></p>
-        </div>
-        <div class="hits" id="hits"></div>
-        <button class="b1" style="width:100%;margin-top:13px" type="button" id="saveBtn">احفظ الطلب · وابلّغني أول ما تنزل وحدة مطابقة</button>
-        <p class="note" style="margin-top:10px" id="saveNote">هيتسجّل في حوض الطلبات، وكل رسالة جديدة بتتقارن بيه آلياً. مفيش مكالمات متكررة — بنكلمك لما يبقى في حاجة فعلاً.</p>
-      </div>
+  <section class="p3-sec">
+    <div class="p3-box">
+      <h2 style="font-size:16px;line-height:24px">الأرقام دي جاية منين؟</h2>
+      <p style="margin-top:6px;color:var(--muted)">بنرصد أسعار المطوّرين والريسيل أول بأول، ونحسب المتر الحقيقي بعد الصيانة والجراج والنادي، ونقارنه بمتوسط الحي. القاعدة منشورة لأي حد يراجعها.</p>
+      <a class="p3-lnk" href="method.html" style="display:inline-block;margin-top:8px">إزاي بنحكم؟</a>
     </div>
   </section>
-    </div></div>
-  </div>
 
-
-  <div class="foot">
-    كل رقم هنا أصله رسالة واتساب مؤرخة من جروب مطوّر مسجّل، أو عقد، أو زيارة ميدانية موثّقة —
-    <a href="method.html" class="lnk">إزاي بنحسب وإزاي بنحكم</a>.
-    مناطق بتاخد عمولتها من البيع، ومش بتاخد فلوس مقابل ترتيب وحدة في القايمة. الترتيب محسوب، مش مباع. · <a href="admin.html" class="lnk">لوحة التشغيل</a>
-  </div>
+  <footer class="p3-foot">
+    <p>مناطق بتحكم على الرقم، مش على المطوّر. الأسعار بتتغيّر، وأي رقم هنا لازم يتراجع قبل التعاقد.</p>
+    <div class="lk2"><a href="method.html">إزاي بنحكم؟</a><a href="pulse.html">نبض السوق</a><a href="projects.html">المشاريع</a></div>
+  </footer>
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="assets/js/api.js?v=20261124f"></script>
-<script src="assets/js/data.js?v=20261124f"></script>
-<script src="assets/js/core.js?v=20261124f"></script>
-<script src="assets/js/map.js?v=20261124f"></script>
-<script src="assets/js/page-regions.js?v=20261124f"></script>
+<script src="assets/js/api.js?v=20261203a"></script>
+<script src="assets/js/data.js?v=20261203a"></script>
+<script src="assets/js/core.js?v=20261203a"></script>
+<script src="assets/js/page-home.js?v=20261203a"></script>
 </body>
 </html>
