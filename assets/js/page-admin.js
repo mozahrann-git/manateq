@@ -109,7 +109,7 @@
       vd = M.verdict(u);
     }
     var hits = P.detect({
-      fields: F, prev: prev,
+      raw: m.raw, fields: F, prev: prev,
       districtPpm: u ? M.districtPpm(reg, dist) : 0,
       realPpm: u ? M.realPpm(u) : 0,
       repost: fp ? A.repostOf(fp) : null
@@ -131,9 +131,18 @@
   function autoNews(m, F, cls, prev, r) {
     var p = project(m), dev = r.dev || "المطوّر";
     if (cls.tag === "launch") return { k: "launch", kT: "إطلاق", text: dev + " أطلقت " + p + "." };
+    var mv = cls.move || {};
+    if (cls.tag === "plan") {
+      var sg = function (v) { return (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%"; };
+      return { k: "plan", kT: "نظام سداد", text: dev + " غيّرت نظام السداد في " + p + ": " + (mv.why || "تعديل في الأنظمة") +
+        (mv.inst != null ? " — على المقسّط " + sg(mv.inst) + " بقيمة النهارده" : "") +
+        (mv.cash != null ? "، وعلى الكاش " + sg(mv.cash) : "") + "." };
+    }
+    if (cls.tag === "hold") return { k: "hold", kT: "تثبيت", text: dev + " ثبّتت أسعار " + p + "." };
     if (cls.tag === "up2") {
-      var pct = (P.norm(m.raw).match(/زياد[هة]\s*(\d+(?:\.\d+)?)\s*%/) || [])[1];
-      return { k: "up2", kT: "رفع سعر", text: dev + " رفعت أسعار " + p + (pct ? " " + pct + "%" : "") + "." };
+      var pct = (P.norm(m.raw).match(/(?:زياد[هة]|رفع)\s*(\d+(?:\.\d+)?)\s*%/) || [])[1];
+      var why = mv.type === "sales" ? " مع المبيعات" : mv.type === "phase" ? " مع مرحلة الإنشاء" : "";
+      return { k: "up2", kT: mv.label || "رفع سعر", text: dev + " رفعت أسعار " + p + (pct ? " " + pct + "%" : "") + why + "." };
     }
     if (prev && F.price) {
       var dv = (F.price.v - prev.price) / prev.price * 100;

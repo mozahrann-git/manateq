@@ -30,25 +30,32 @@
     '<div><b id="mPct">' + Math.round(avgPct) + '%</b><span>متوسط الإنجاز اللي شفناه في مشاريعه</span></div>';
   M.countIn($("mPct"), avgPct, function (v) { return Math.round(v) + "%"; });
 
-  /* بيتعامل إزاي مع أسعاره */
+  /* بيتعامل إزاي مع أسعاره — بأنواع الحركة، مش «رفع/خفض» */
+  function sg(v) { return (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%"; }
+  function nT(n, one) { return n === 1 ? one : n === 2 ? "مرتين" : "<bdi dir='ltr' class='n'>" + n + "</bdi> مرات"; }
+  var how = [];
+  if (beh.sales) how.push("مع المبيعات");
+  if (beh.phase) how.push("مع مراحل الإنشاء");
   var read;
-  if (beh.downs >= 2) {
-    read = "<b>بينزّل.</b> خفّض السعر <bdi dir='ltr' class='n'>" + beh.downs + "</bdi> مرات في الفترة اللي رصدناها. " +
-      "ده بيفتح باب تفاوض حقيقي، وفي نفس الوقت بيقول إن البيع بطيء — اللي بيشتري النهارده ممكن يلاقي أرخص بعد شهر.";
-  } else if (beh.ups >= 2) {
-    read = "<b>بيرفع بانتظام.</b> رفع <bdi dir='ltr' class='n'>" + beh.ups + "</bdi> مرات، والصافي <bdi dir='ltr' class='n dn'>" +
-      M.pct0(beh.avgSpan) + "</bdi>. اللي بيحجز بدري بيكسب الفرق، واللي بيستنى بيدفعه.";
-  } else if (beh.moves <= 1) {
-    read = "<b>ثابت.</b> تحديث واحد بس في الفترة اللي رصدناها — المطوّر ده بيبيع بالقيمة مش بالضغط.";
+  if (how.length) {
+    read = "<b>بيرفع " + how.join(" و") + ".</b> " + (beh.sales + beh.phase === 1 ? "رفعة واحدة" : "رفع " + nT(beh.sales + beh.phase)) + " في الفترة اللي رصدناها، " +
+      "ومتوسط الرفعة <bdi dir='ltr' class='n dn'>" + sg(beh.avgRaise) + "</bdi>. اللي بيحجز قبل المرحلة الجاية بيوفّر الفرق.";
+  } else if (beh.hold || beh.launch) {
+    read = "<b>ثابت.</b> مفيش رفع في الفترة اللي رصدناها — " + (beh.hold ? "ثبّت أسعاره " + nT(beh.hold, "مرة") + "." : "لسه في مرحلة الإطلاق.");
   } else {
-    read = "<b>مستقر.</b> <bdi dir='ltr' class='n'>" + beh.moves + "</bdi> تحديثات بصافي <bdi dir='ltr' class='n'>" +
-      M.pct0(beh.avgSpan) + "</bdi> — مفيش قفزات ولا ضغط بيع واضح.";
+    read = "<b>لسه بدري.</b> سجل أسعاره قصير — محتاجين حركات أكتر قبل ما نقرا نمطه.";
+  }
+  if (beh.plans.length) {
+    var lp = beh.plans[beh.plans.length - 1], sh = lp.m.shift;
+    read += " ولما بيحتاج سيولة مبينزّلش السعر — <b>بيغيّر نظام السداد</b>. آخر مرة في " + M.bd(lp.p.nm) + ": " + M.bd(lp.m.text) +
+      "، يعني على المقسّط <bdi dir='ltr' class='n " + (sh.inst > 0 ? "dn" : "up") + "'>" + sg(sh.inst) + "</bdi> بقيمة النهارده، " +
+      "وعلى الكاش <bdi dir='ltr' class='n " + (sh.cash > 0 ? "dn" : "up") + "'>" + sg(sh.cash) + "</bdi>.";
   }
   $("behRead").innerHTML = '<p>' + read + '</p>';
   $("beh").innerHTML = '<div class="p3-mini" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0">' +
-    '<div><b class="' + (beh.ups > 2 ? "dn" : "") + '">' + beh.ups + '</b><span>مرات رفع</span></div>' +
-    '<div><b class="' + (beh.downs ? "up" : "") + '">' + beh.downs + '</b><span>مرات تخفيض</span></div>' +
-    '<div><b>' + beh.moves + '</b><span>كل التحديثات</span></div></div>';
+    '<div><b class="' + (beh.sales ? "dn" : "") + '">' + beh.sales + '</b><span>رفع مع المبيعات</span></div>' +
+    '<div><b class="' + (beh.phase ? "dn" : "") + '">' + beh.phase + '</b><span>رفع مع الإنشاء</span></div>' +
+    '<div><b>' + beh.plan + '</b><span>تغيير نظام السداد</span></div></div>';
 
   /* خط سعر كل مشروع */
   $("curves").innerHTML = projs.map(function (x) {

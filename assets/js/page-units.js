@@ -161,9 +161,15 @@
       cash.disc + "%</bdi> بس. بالتقسيط رقمك <bdi dir='ltr' class='n'>" + f0(u.p) + "</bdi> + المصاريف.");
     var unk = M.unknownCount(u);
     if (unk) notes.push(unk + (unk === 1 ? " بند" : " بنود") + " لسه مش محددة من المطوّر، فالرقم ده الحد الأدنى — مش النهائي.");
+    var bp = M.bestPlanOf(u), plNote = "";
+    if (bp && bp.best && bp.cash && !bp.best.cash && bp.cash.pv - bp.best.pv > 1000) {
+      plNote = '<div class="p3-box"><p><span class="k">أوفر طريقة تدفع بيها:</span> «' + esc(bp.best.name) + '». هتدفع <bdi dir="ltr" class="n">' +
+        f0(bp.best.total) + '</bdi> في المجموع، بس قيمتهم النهارده <bdi dir="ltr" class="n"><b>' + f0(bp.best.pv) + '</b></bdi> — أوفر من الكاش بـ<bdi dir="ltr" class="n up">' +
+        f0(bp.cash.pv - bp.best.pv) + '</bdi>، لأن الفلوس اللي هتفضل معاك بتجيب <bdi dir="ltr" class="n">' + C.bankRate + '%</bdi> في الشهادة.</p></div>';
+    }
     $("costNotes").innerHTML = notes.map(function (t) {
       return '<div class="p3-box warn">' + WARN + '<p><span class="k">خد بالك:</span> ' + t + '</p></div>';
-    }).join("") + (!notes.length && c === u.p
+    }).join("") + plNote + (!notes.length && !plNote && c === u.p
       ? '<div class="p3-box"><p>مفيش بنود مخفية: السعر المعلن هو اللي هتدفعه.</p></div>' : "");
 
     /* حركة السعر */
@@ -177,21 +183,25 @@
         return '<div class="' + (i === h.length - 1 ? "now" : "") + '"><b>' + f0(x[1]) + '</b>' +
           '<i style="height:' + hh.toFixed(0) + 'px"></i><span>' + esc(x[0].split(" ").slice(0, 2).join(" ")) + '</span></div>';
       }).join("");
-      var ups = 0, downs = 0, firstDown = null;
-      for (var i = 1; i < h.length; i++) {
-        var dv = (h[i][1] - h[i - 1][1]) / h[i - 1][1] * 100;
-        if (dv > 0.5) ups++;
-        if (dv < -0.5) { downs++; if (!firstDown) firstDown = h[i - 1][0]; }
-      }
-      var lastUp = h[h.length - 1][1] > h[h.length - 2][1];
-      var tot = (h[h.length - 1][1] - h[0][1]) / h[0][1] * 100;
+      var ms = M.moves(pr.p), lm = ms[ms.length - 1];
       var mon = function (s) { return AR[(s.split(" ")[1] || "")] || s; };
-      $("histSay").innerHTML = downs >= 2 && !lastUp
-        ? "المطوّر نزّل السعر <bdi dir='ltr' class='n'>" + downs + "</bdi> مرات من " + mon(firstDown) + ". يعني فيه مجال تفاوض، وممكن ينزل تاني."
-        : ups && lastUp
-          ? "السعر طلع <bdi dir='ltr' class='n'>" + Math.abs(Math.round(tot)) + "%</bdi> من " + mon(h[0][0]) + " — " +
-            (ups === 1 ? "مرة رفع واحدة" : "<bdi dir='ltr' class='n'>" + ups + "</bdi> مرات رفع") + ". اللي بيستنى بيدفع أكتر."
-          : "السعر ثابت تقريباً من " + mon(h[0][0]) + ".";
+      var sg = function (v) { return (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%"; };
+      var rz = ms.filter(function (m) { return (m.type === "sales" || m.type === "phase") && m.d > 0; });
+      var how = [];
+      if (rz.some(function (m) { return m.type === "sales"; })) how.push("المبيعات");
+      if (rz.some(function (m) { return m.type === "phase"; })) how.push("الإنشاء");
+      var tot = (lm.ppm - ms[0].ppm) / ms[0].ppm * 100;
+      var say = rz.length
+        ? "المطوّر رفع " + (rz.length === 1 ? "مرة" : rz.length === 2 ? "مرتين" : "<bdi dir='ltr' class='n'>" + rz.length + "</bdi> مرات") +
+          " من " + mon(ms[0].date) + " مع " + how.join(" و") + "، والسعر المعلن طلع <bdi dir='ltr' class='n dn'>" + sg(tot) + "</bdi>."
+        : "السعر المعلن ثابت تقريباً من " + mon(ms[0].date) + ".";
+      if (lm.type === "plan" && lm.shift) {
+        say += " وآخر حركة كانت في نظام السداد: " + M.bd(lm.text) + " — على المقسّط <bdi dir='ltr' class='n " + (lm.shift.inst > 0 ? "dn" : "up") + "'>" +
+          sg(lm.shift.inst) + "</bdi> بقيمة النهارده، وعلى الكاش <bdi dir='ltr' class='n " + (lm.shift.cash > 0 ? "dn" : "up") + "'>" + sg(lm.shift.cash) + "</bdi>.";
+      } else if (rz.length && (lm.type === "sales" || lm.type === "phase")) {
+        say += " اللي بيستنى المرحلة الجاية بيدفع أكتر.";
+      }
+      $("histSay").innerHTML = say;
       $("histStamp").innerHTML = "مرصود من أسعار المطوّر المعلنة · آخر تحديث " + M.bd(h[h.length - 1][0]);
     }
 
@@ -228,7 +238,7 @@
 
     var s = M.scenario(u);
     var items = [
-      { lb: "شهادة البنك <small><bdi dir='ltr' class='n'>" + C.bankRate + "%</bdi></small>", v: 1 + s.bankPct / 100, cls: "" },
+      { lb: "أعلى شهادة بنك <small><bdi dir='ltr' class='n'>" + C.bankRate + "%</bdi></small>", v: 1 + s.bankPct / 100, cls: "" },
       { lb: "الدهب", v: 1 + s.goldPct / 100, cls: "" },
       { lb: "الوحدة دي", v: 1 + s.totalPct / 100, cls: "me" }
     ].concat(sim.map(function (x) {
@@ -272,7 +282,11 @@
 
     var rows = [
       ["هتدفع النهارده", f0(s.cost), ""],
-      ["قيمتها بعد " + y + " سنين", f0(s.endVal), "لو الحي فضل يطلع <bdi dir='ltr' class='n'>" + s.growth.toFixed(1) + "%</bdi> في السنة"],
+      ["قيمتها في السوق النهارده", f0(s.market), Math.abs(s.edge) < s.cost * 0.01
+        ? "مساحتها × متوسط متر " + esc(u.d) + " — زي اللي دفعته تقريباً"
+        : s.edge > 0 ? "أرخص من جيرانها بـ<bdi dir='ltr' class='n'>" + f0(s.edge) + "</bdi> — مكسب من يوم الشراء"
+                     : "دافع فوق السوق بـ<bdi dir='ltr' class='n'>" + f0(-s.edge) + "</bdi> — بيتخصم من مكسبك"],
+      ["قيمتها بعد " + y + " سنين", f0(s.endVal), "من قيمتها في السوق، لو الحي فضل يطلع <bdi dir='ltr' class='n'>" + s.growth.toFixed(1) + "%</bdi> في السنة"],
       ["الإيجار اللي هتاخده", s.rentTot ? f0(s.rentTot) : "مش محسوب",
         s.rentTot ? "بعد 10% إدارة وشواغر، من غير زيادة" : "مفيش إيجار مرصود للوحدة دي لسه"]
     ];
@@ -287,7 +301,8 @@
       '<div class="p3-cr" style="border:0;align-items:baseline"><span style="font-weight:700">مكسبك</span>' +
         '<b style="font-size:22px;color:var(--sig)">' + f0(s.net) + ' <small style="font-size:13px;color:var(--muted)">' + M.pct0(s.totalPct) + '</small></b></div>' +
       '<p class="p3-stamp" style="margin-top:12px;font-size:12.5px;line-height:21px">النمو ده المسجّل في ' + esc(u.d) +
-        ' نفسه، مش متوسط عام. الإيجار ثابت من غير زيادة. الشهادة <bdi dir="ltr" class="n">' + C.bankRate + '%</bdi> والدهب <bdi dir="ltr" class="n">' +
+        ' نفسه، مش متوسط عام. الإيجار ثابت من غير زيادة. الشهادة <bdi dir="ltr" class="n">' + C.bankRate + '%</bdi> ' + esc(C.bankNote || "") +
+        ' (' + M.bd(C.bankAsOf || "") + ') — بيتصرف كل شهر، فمحسوب من غير تراكم. والدهب <bdi dir="ltr" class="n">' +
         C.goldRate + '%</bdi> للمقارنة بس. ده حساب، مش وعد — والسوق ممكن يمشي عكسه.</p>';
   }
 

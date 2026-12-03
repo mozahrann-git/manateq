@@ -1866,3 +1866,13 @@ button.au:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
 .p3-ext b{direction:ltr;unicode-bidi:plaintext}
 .p3-mini b.up{color:var(--up)}.p3-mini b.dn{color:var(--down)}
 @media (prefers-reduced-motion:reduce){.p3-curve .ln{transition:none;stroke-dashoffset:0 !important}}
+
+/* ---------- حركات المطوّر بأنواعها ---------- */
+.p3-mv{display:inline-block;margin-inline-end:6px;padding:0 7px;border-radius:999px;font-style:normal;font-size:11px;line-height:18px;
+  font-weight:600;border:1px solid currentColor;vertical-align:1px;white-space:nowrap}
+.p3-mv.sales,.p3-mv.phase{color:var(--down)}
+.p3-mv.plan{color:var(--sig)}
+.p3-mv.launch,.p3-mv.hold{color:var(--muted)}
+.p3-next{display:block;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2);font-size:14px;line-height:23px;color:var(--muted)}
+.p3-next b{color:var(--txt)}
+.p3-tl .pv small{unicode-bidi:plaintext;font-family:var(--body);font-variant-numeric:tabular-nums}

@@ -157,7 +157,7 @@
 
     /* كواشف الفرص */
     var hits = P.detect({
-      fields: F, prev: prev, districtPpm: dPpm, realPpm: realPpm,
+      raw: raw, fields: F, prev: prev, districtPpm: dPpm, realPpm: realPpm,
       repost: fp ? A.repostOf(fp) : null,
       matches: F.price && F.area ? matchPool(trueCost, F.area.v, r.reg) : []
     });

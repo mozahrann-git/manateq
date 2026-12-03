@@ -20,9 +20,35 @@
     if (!docsOk(p)) return "انتظر";
     return v <= R.oppPct ? "فرصة" : v >= R.infPct ? "متضخّم" : "محايد";
   }
-  function times(n, what) {
-    return !n ? "مفيش " + what : n === 1 ? what + " مرة واحدة" : n === 2 ? what + " مرتين"
-      : what + " <bdi dir='ltr' class='n'>" + n + "</bdi> مرات";
+  function sg(v) { return Math.abs(v) < 0.05 ? "ثابت" : (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%"; }
+  function times(n) { return n === 2 ? "مرتين" : "<bdi dir='ltr' class='n'>" + n + "</bdi> مرات"; }
+  /* حكاية حركة السعر بأنواعها، والمتوقّع بعدها من نمط المطوّر نفسه */
+  function moveStory(ms, p) {
+    if (ms.length < 2) return "";
+    var parts = [], ph = [], sl = [], pl = null, hold = 0;
+    ms.slice(1).forEach(function (m) {
+      if (m.type === "phase") ph.push(m); else if (m.type === "sales") sl.push(m);
+      else if (m.type === "plan") pl = m; else if (m.type === "hold") hold++;
+    });
+    function rs(a) { return a.map(function (m) { return "<bdi dir='ltr' class='n dn'>" + sg(m.d) + "</bdi>"; }).join(" و"); }
+    if (sl.length) parts.push((sl.length === 1 ? "رفع مرة مع المبيعات" : "رفع " + times(sl.length) + " مع المبيعات") + " (" + rs(sl) + ")");
+    if (ph.length) parts.push((sl.length ? "" : "رفع ") + (ph.length === 1 ? "مرة مع الإنشاء" : times(ph.length) + " مع الإنشاء") + " (" + rs(ph) + ")");
+    if (hold && !parts.length) parts.push("ثبّت السعر");
+    var tot = (ms[ms.length - 1].ppm - ms[0].ppm) / ms[0].ppm * 100;
+    var t = "من " + mon(ms[0].date) + ": " + (parts.length ? parts.join("، و") : "مفيش رفع") +
+      "، والسعر المعلن " + (Math.abs(tot) < 0.5 ? "زي ما هو" : "طلع <bdi dir='ltr' class='n dn'>" + sg(tot) + "</bdi>") + ".";
+    if (pl && pl.shift) {
+      t += " وفي " + mon(pl.date) + " غيّر نظام السداد: على المقسّط <bdi dir='ltr' class='n " + (pl.shift.inst > 0 ? "dn" : "up") + "'>" + sg(pl.shift.inst) +
+        "</bdi> بقيمة النهارده، وعلى الكاش <bdi dir='ltr' class='n " + (pl.shift.cash > 0 ? "dn" : "up") + "'>" + sg(pl.shift.cash) + "</bdi>" +
+        (Math.abs(pl.d) < 0.5 ? " — من غير ما السعر المعلن يتحرك." : ".");
+    }
+    var next = [];
+    if (ph.length && p.pct < 100) next.push("المطوّر ده بيرفع مع الإنشاء، والمشروع عند <bdi dir='ltr' class='n'>" + p.pct + "%</bdi> — الرفعة الجاية متوقّعة مع المرحلة الإنشائية الجاية");
+    if (p.sold) next.push("اتباع <bdi dir='ltr' class='n'>" + p.sold[0] + "%</bdi> من " + esc((p.sold[2] || "المرحلة").split(" · ")[0]) +
+      (sl.length && sl[sl.length - 1].x.sold ? "، وآخر رفع مع المبيعات جه عند <bdi dir='ltr' class='n'>" + sl[sl.length - 1].x.sold + "%</bdi>" : ""));
+    if (pl && pl.shift && pl.shift.cash < -0.5) next.push("زيادة خصم الكاش معناها إن المطوّر بيجمع سيولة — اللي معاه كاش عنده مساحة تفاوض");
+    if (next.length) t += '<span class="p3-next"><b>اللي ممكن يحصل بعد كده:</b> ' + next.join("، و") + ".</span>";
+    return t;
   }
   function mon(s) { return AR[(String(s).split(" ")[1] || "")] || s; }
 
@@ -103,40 +129,44 @@
         return '<div class="' + (i === hh.length - 1 ? "now" : "") + '"><b>' + f0(x[1]) + '</b><i style="height:' + ht.toFixed(0) +
           'px"></i><span>' + esc(x[0].split(" ").slice(0, 2).join(" ")) + '</span></div>';
       }).join("");
-      var ups = 0, downs = 0;
-      for (var i = 1; i < h.length; i++) {
-        var dv = (h[i][1] - h[i - 1][1]) / h[i - 1][1] * 100;
-        if (dv > 0.5) ups++; if (dv < -0.5) downs++;
-      }
-      var tot = (h[h.length - 1][1] - h[0][1]) / h[0][1] * 100;
-      $("histSay").innerHTML = "من " + mon(h[0][0]) + " لحد النهارده: " +
-        times(ups, "رفع") + " و" + times(downs, "تخفيض") +
-        "، والصافي <bdi dir='ltr' class='n " + (tot > 0 ? "dn" : "up") + "'>" + M.pct0(tot) + "</bdi>." +
-        (downs >= 2 ? " المطوّر بينزّل — فيه مجال تفاوض." : ups >= 2 ? " اللي بيستنى بيدفع أكتر." : "");
-      $("tl").innerHTML = h.slice().reverse().map(function (e, j, arr) {
-        var prev = arr[j + 1], dl = "";
-        if (prev) {
-          var q = (e[1] - prev[1]) / prev[1] * 100;
-          dl = '<small class="' + (q > 0 ? "dn" : q < 0 ? "up" : "mut") + '">' + (Math.abs(q) < 0.05 ? "ثابت" : (q > 0 ? "+" : "−") + Math.abs(q).toFixed(1) + "%") + '</small>';
+      var ms = M.moves(p);
+      $("histSay").innerHTML = moveStory(ms, p);
+      $("tl").innerHTML = ms.slice().reverse().map(function (m) {
+        var dl = "";
+        if (m.type === "plan" && m.shift) {
+          dl = '<small class="' + (m.shift.inst > 0.5 ? "dn" : m.shift.inst < -0.5 ? "up" : "mut") + '">مقسّط <bdi dir="ltr">' + sg(m.shift.inst) + '</bdi></small>' +
+               '<small class="' + (m.shift.cash > 0.5 ? "dn" : m.shift.cash < -0.5 ? "up" : "mut") + '">كاش <bdi dir="ltr">' + sg(m.shift.cash) + '</bdi></small>';
+        } else if (m.d) {
+          dl = '<small class="' + (m.d > 0 ? "dn" : "up") + '">' + sg(m.d) + '</small>';
         }
-        return '<li><span class="dt">' + esc(e[0]) + '</span><span class="ev">' + M.bd(e[2]) + '<small>' + M.bd(e[3]) + '</small></span>' +
-          '<span class="pv">' + f0(e[1]) + dl + '</span></li>';
+        return '<li><span class="dt">' + esc(m.date) + '</span><span class="ev"><i class="p3-mv ' + m.type + '">' + M.MOVE[m.type][0] + '</i>' +
+          M.bd(m.text) + '<small>' + M.bd(m.src) + '</small></span>' +
+          '<span class="pv">' + f0(m.ppm) + dl + '</span></li>';
       }).join("");
     }
 
-    /* خطط السداد */
-    var costs = p.plans.map(function (pl) { return p.base * (1 - pl[4] / 100) + (p.garage || 0) + p.base * (p.maintPct / 100); });
-    var best = Math.min.apply(null, costs);
-    $("plans").innerHTML = p.plans.map(function (pl, i) {
-      var c = costs[i], inst = pl[5] === "cash" ? 0 : (p.base * (1 - pl[4] / 100) * (1 - pl[1] / 100)) / pl[2];
-      return '<div class="p3-plan' + (c === best ? " low" : "") + '"><div class="h"><span>' + esc(pl[0]) + '</span>' +
-        (c === best ? '<small>أقل تكلفة</small>' : '') + '</div><dl>' +
-        '<dt>المقدّم</dt><dd>' + pl[1] + '%</dd>' +
-        (pl[2] ? '<dt>المدة</dt><dd>' + pl[2] + ' شهر</dd><dt>القسط الشهري</dt><dd>' + f0(inst) + '</dd>' : '') +
-        (pl[4] ? '<dt>الخصم</dt><dd class="up">' + pl[4] + '%</dd>' : '') +
-        '<dt>هتدفع فعلاً</dt><dd style="color:var(--txt);font-weight:600">' + f0(c) + '</dd>' +
-        '<dt>المتر الفعلي</dt><dd class="sig">' + f0(c / p.area) + '</dd></dl></div>';
+    /* خطط السداد — بالمجموع وبقيمتها النهارده */
+    var C = M.CONFIG, pls = M.plansPV(p), cashRow = pls.filter(function (r) { return r.cash; })[0];
+    $("plansSub").innerHTML = "زي ما المطوّر أعلنها، وجنب كل خطة: هتدفع كام في المجموع، وقيمة ده <b>النهارده</b>. " +
+      "الفلوس اللي بتفضل معاك وانت بتقسّط كانت هتجيب عائد في أعلى شهادة بنك (<bdi dir='ltr' class='n'>" + C.bankRate +
+      "%</bdi> بيتصرف شهري) — فالقسط اللي بتدفعه بعد سنين أرخص من نفس المبلغ النهارده.";
+    $("plans").innerHTML = pls.map(function (r) {
+      return '<div class="p3-plan' + (r.best ? " low" : "") + '"><div class="h"><span>' + esc(r.name) + '</span>' +
+        (r.best ? '<small>الأوفر بقيمة النهارده</small>' : '') + '</div><dl>' +
+        '<dt>المقدّم</dt><dd>' + r.down + '%</dd>' +
+        (r.months ? '<dt>المدة</dt><dd><bdi dir="rtl">' + (r.months % 12 ? r.months + ' شهر' : r.months / 12 + ' سنين') + '</bdi></dd><dt>القسط الشهري</dt><dd>' + f0(r.inst) + '</dd>' : '') +
+        (r.disc ? '<dt>الخصم</dt><dd class="up">' + r.disc + '%</dd>' : '') +
+        '<dt>هتدفع في المجموع</dt><dd>' + f0(r.total) + '</dd>' +
+        '<dt>قيمته النهارده</dt><dd style="color:var(--txt);font-weight:600">' + f0(r.pv) + '</dd>' +
+        '<dt>المتر بقيمة النهارده</dt><dd class="sig">' + f0(r.ppm) + '</dd></dl></div>';
     }).join("");
+    var bestRow = pls.filter(function (r) { return r.best; })[0];
+    $("plansSay").innerHTML = bestRow && cashRow && !bestRow.cash
+      ? "بعائد الشهادة النهارده، «" + esc(bestRow.name) + "» أوفر من الكاش بـ<bdi dir='ltr' class='n up'>" +
+        f0(cashRow.pv - bestRow.pv) + "</bdi> جنيه — ده لو الفلوس اللي هتفضل معاك هتتحط فعلاً في شهادة."
+      : bestRow && bestRow.cash
+        ? "خصم الكاش هنا كبير لدرجة إنه أوفر من أي تقسيط، حتى بعد عائد الشهادة."
+        : "";
 
     /* الوحدات */
     $("uNote").innerHTML = "كل وحدة متقاسة على متوسط " + esc(p.dist) + " (<bdi dir='ltr' class='n'>" + f0(base) + "</bdi>) — مش على متوسط " + esc(region) + " كلها.";

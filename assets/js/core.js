@@ -71,19 +71,78 @@
   }
 
   /* ---------- سيناريو الاحتفاظ ---------- */
+  /* سيناريو الاحتفاظ.
+     الوحدة بتطلع من قيمتها في السوق (مساحتها × متوسط متر الحي)، مش من
+     اللي دفعته فيها: الفرصة اللي أرخص من جيرانها بتكسب الفرق من يوم
+     الشراء، والمتضخّمة بتخسره. والشهادة عائدها بيتصرف كل شهر، فمش
+     بيتراكم — عائد بسيط. */
+  function marketValue(u) { return u.a * districtPpm(u.r, u.d); }
   function scenario(u, years) {
     var y = years || C.holdYears, c = cost(u), g = growth(u);
+    var mv = marketValue(u) || c;
     var rentTot = capRate(u) ? u.rent * 12 * (1 - C.vacancyMgmt) * y : 0;
-    var endVal = c * Math.pow(1 + g / 100, y);
+    var endVal = mv * Math.pow(1 + g / 100, y);
     var gain = endVal - c;
     var holdCost = u.k === "resale" ? c * 0.01 * y : 0;
     var net = rentTot + gain - holdCost;
     return {
-      years: y, cost: c, growth: g, rentTot: rentTot, endVal: endVal, gain: gain,
+      years: y, cost: c, market: mv, edge: mv - c, growth: g, rentTot: rentTot, endVal: endVal, gain: gain,
       holdCost: holdCost, net: net, totalPct: net / c * 100,
-      bankPct: (Math.pow(1 + C.bankRate / 100, y) - 1) * 100,
+      bankPct: C.bankRate * y,
       goldPct: (Math.pow(1 + C.goldRate / 100, y) - 1) * 100
     };
+  }
+
+  /* ---------- قيمة الفلوس النهارده ----------
+     التقسيط ليه تمن: الفلوس اللي بتفضل معاك كانت هتجيب عائد في الشهادة.
+     فكل قسط بيرجع لقيمته النهارده بعائد أعلى شهادة (بيتصرف شهري).
+     الأقساط محسوبة شهرية ومتساوية بعد المقدّم. */
+  function pvPlan(price, downPct, months, discPct, rate) {
+    var r = (rate == null ? C.bankRate : rate) / 100 / 12;
+    var net = price * (1 - (discPct || 0) / 100), dp = net * (downPct || 0) / 100;
+    if (!months) return { net: net, pv: net, down: net, inst: 0 };
+    var inst = (net - dp) / months, f = r ? (1 - Math.pow(1 + r, -months)) / r : months;
+    return { net: net, pv: dp + inst * f, down: dp, inst: inst };
+  }
+  /* كل خطط المشروع: المجموع، وقيمته النهارده، والمتر بقيمة النهارده.
+     الصيانة على سعر العقد بعد الخصم، والجراج زي ما هو. */
+  function plansPV(p, price, area) {
+    price = price || p.base; area = area || p.area;
+    var rows = (p.plans || []).map(function (pl) {
+      var x = pvPlan(price, pl[1], pl[2], pl[4]);
+      var extra = (p.garage || 0) + x.net * (p.maintPct || 0) / 100;
+      return { name: pl[0], down: pl[1], months: pl[2], disc: pl[4], cash: pl[5] === "cash",
+        inst: x.inst, total: x.net + extra, pv: x.pv + extra, ppm: (x.pv + extra) / area, totalPpm: (x.net + extra) / area };
+    });
+    var best = rows.length ? Math.min.apply(null, rows.map(function (r) { return r.pv; })) : 0;
+    rows.forEach(function (r) { r.best = r.pv === best; });
+    return rows;
+  }
+  /* تغيير نظام السداد بسعر متر قديم وجديد: المقسّط والكاش كل واحد اتأثر بكام */
+  function planShift(ppm0, ppm1, was, now) {
+    var a = pvPlan(ppm0, was[0], was[1], 0).pv, b = pvPlan(ppm1, now[0], now[1], 0).pv;
+    var c0 = ppm0 * (1 - (was[2] || 0) / 100), c1 = ppm1 * (1 - (now[2] || 0) / 100);
+    return { inst: (b - a) / a * 100, cash: (c1 - c0) / c0 * 100 };
+  }
+
+  /* ---------- حركات المطوّر ----------
+     المطوّر المصري مبينزّلش السعر — بيتحرك بأربع طرق، وكل حركة بنوعها. */
+  var MOVE = {
+    launch: ["إطلاق", "إطلاق مرحلة"],
+    sales: ["مع المبيعات", "رفع مع المبيعات"],
+    phase: ["مع الإنشاء", "رفع مع الإنشاء"],
+    plan: ["نظام السداد", "تغيير نظام السداد"],
+    hold: ["تثبيت", "تثبيت"]
+  };
+  function moves(p) {
+    var h = p.hist || [];
+    return h.map(function (e, i) {
+      var prev = h[i - 1], ty = e[4] || (i === 0 ? "launch" : prev && e[1] > prev[1] ? "phase" : "hold");
+      var m = { date: e[0], ppm: e[1], text: e[2], src: e[3], type: ty, x: e[5] || {},
+        d: prev ? (e[1] - prev[1]) / prev[1] * 100 : 0 };
+      if (ty === "plan" && m.x.was && m.x.now) m.shift = planShift(prev ? prev[1] : e[1], e[1], m.x.was, m.x.now);
+      return m;
+    });
   }
 
   /* ---------- المطابقة العكسية مع طلبات العملاء ----------
@@ -170,22 +229,24 @@
     var short = nm.split(" ")[0];
     return D.UNITS.filter(function (u) { return u.dev === nm || (u.dev && nm.indexOf(u.dev) === 0) || u.dev === short; });
   }
-  /* سلوك المطوّر السعري محسوب من سجل مشاريعه */
+  /* سلوك المطوّر السعري: بيرفع إمتى، وبكام، وبيلعب في نظام السداد ولا لأ */
   function priceBehaviour(nm) {
-    var ups = 0, downs = 0, total = 0, first = null, last = null, span = [];
+    var out = { launch: 0, sales: 0, phase: 0, plan: 0, hold: 0, raises: [], plans: [], span: [], moves: 0, last: null };
     projectsOfDeveloper(nm).forEach(function (x) {
-      var h = x.p.hist;
-      for (var i = 1; i < h.length; i++) {
-        var dv = (h[i][1] - h[i - 1][1]) / h[i - 1][1] * 100;
-        if (dv > 0.5) ups++; else if (dv < -0.5) downs++;
-        total++;
-      }
-      if (h.length > 1) span.push((h[h.length - 1][1] - h[0][1]) / h[0][1] * 100);
-      if (!first || h[0][0] < first) first = h[0][0];
-      last = h[h.length - 1][0];
+      var ms = moves(x.p);
+      ms.forEach(function (m, i) {
+        if (i === 0) return;
+        out.moves++;
+        out[m.type] = (out[m.type] || 0) + 1;
+        if ((m.type === "sales" || m.type === "phase") && m.d > 0) out.raises.push(m.d);
+        if (m.type === "plan" && m.shift) out.plans.push({ p: x.p, m: m });
+        if (!out.last || m.date > out.last.date) out.last = { p: x.p, m: m };
+      });
+      if (ms.length > 1) out.span.push((ms[ms.length - 1].ppm - ms[0].ppm) / ms[0].ppm * 100);
     });
-    var avg = span.length ? span.reduce(function (a, b) { return a + b; }, 0) / span.length : 0;
-    return { ups: ups, downs: downs, moves: total, avgSpan: avg, first: first, last: last };
+    out.avgRaise = out.raises.length ? out.raises.reduce(function (a, b) { return a + b; }, 0) / out.raises.length : 0;
+    out.avgSpan = out.span.length ? out.span.reduce(function (a, b) { return a + b; }, 0) / out.span.length : 0;
+    return out;
   }
   /* الأحياء المجاورة في نفس المنطقة */
   function siblingDistricts(region, dist) {
@@ -905,6 +966,19 @@
     return n + (n <= 10 ? " فرص" : " فرصة");
   }
   /* خصم الكاش من خطط المشروع — نفس الوحدة ليها سعرين، ومحدش بيقولها */
+  /* أوفر طريقة دفع لوحدة في مشروع، بقيمة الفلوس النهارده */
+  function bestPlanOf(u) {
+    var pr = u.proj ? projectById(u.proj) : null;
+    if (!pr || !pr.p.plans) return null;
+    var rows = plansPV(pr.p, u.p, u.a).map(function (r) {
+      r.total = r.total - (pr.p.garage || 0) + (u.club || 0) + (u.garage || 0);
+      r.pv = r.pv - (pr.p.garage || 0) + (u.club || 0) + (u.garage || 0);
+      return r;
+    });
+    var best = rows.slice().sort(function (a, b) { return a.pv - b.pv; })[0];
+    var cash = rows.filter(function (r) { return r.cash; })[0];
+    return { best: best, cash: cash, rows: rows };
+  }
   function cashOf(u) {
     var pr = u.proj ? projectById(u.proj) : null;
     var plan = pr && (pr.p.plans || []).filter(function (x) { return x[5] === "cash" && x[4] > 0; })[0];
@@ -1037,6 +1111,8 @@
     unitsInDistrict: unitsInDistrict, projectsInDistrict: projectsInDistrict,
     developerByName: developerByName, projectsOfDeveloper: projectsOfDeveloper,
     unitsOfDeveloper: unitsOfDeveloper, priceBehaviour: priceBehaviour,
+    marketValue: marketValue, pvPlan: pvPlan, plansPV: plansPV, planShift: planShift, moves: moves, MOVE: MOVE,
+    bestPlanOf: bestPlanOf,
     siblingDistricts: siblingDistricts, regionOfDistrict: regionOfDistrict,
     districtRow: districtRow, LINK: LINK, qs: qs,
     RM: RM, count: count, reveal: reveal, onSeen: onSeen, stagger: stagger,

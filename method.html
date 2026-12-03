@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/img/manateq-logo.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/manateq.css?v=20261203b">
+<link rel="stylesheet" href="assets/css/manateq.css?v=20261203c">
 </head>
 <body>
 
@@ -70,11 +70,19 @@
   </section>
 
   <section class="p3-sec">
+    <h2>التقسيط ليه تمن</h2>
+    <p class="p3-sub">الفلوس اللي بتفضل معاك وانت بتقسّط كانت هتجيب عائد في البنك. عشان كده كل قسط بنحسبه بقيمته النهارده، على عائد أعلى شهادة.</p>
+    <div class="p3-rcpt" id="pv"></div>
+    <p class="p3-why2" id="pvSay"></p>
+    <div class="p3-box"><p><b>ومن هنا بنقرا حركة المطوّر.</b> المطوّر مبينزّلش السعر — بيرفع مع المبيعات أو مع مراحل الإنشاء، أو بيغيّر نظام السداد. ولو قصّر مدة التقسيط بنفس السعر، ده رفع على المقسّط حتى لو السعر المعلن متحرّكش. <span id="pvShift"></span></p></div>
+  </section>
+
+  <section class="p3-sec">
     <h2>سيناريو الخمس سنين</h2>
     <p class="p3-sub">بيظهر في صفحة كل وحدة بعد ما تسجّل برقمك. السؤال اللي بيجاوبه بسيط: كل مليون تحطه هنا، يبقى كام بعد خمس سنين — جنب نفس المليون في البنك أو الدهب؟</p>
     <ul class="p3-docs">
-      <li class="y"><b>·</b><span>الوحدة<small>نمو سعر المتر في نفس الحي زي ما سجّلناه، وإيجار ثابت من غير زيادة بعد خصم <bdi dir="ltr">10%</bdi> إدارة وشواغر</small></span></li>
-      <li class="y"><b>·</b><span>البنك<small>شهادة بعائد <bdi dir="ltr" id="bk">22%</bdi> في السنة</small></span></li>
+      <li class="y"><b>·</b><span>الوحدة<small>بتبدأ من قيمتها في السوق — مساحتها × متوسط متر الحي — فالفرصة بتكسب فرقها من يوم الشراء، والمتضخّمة بتخسره. وبعدين نمو المتر في نفس الحي زي ما سجّلناه، وإيجار ثابت بعد خصم <bdi dir="ltr">10%</bdi> إدارة وشواغر</small></span></li>
+      <li class="y"><b>·</b><span>البنك<small>أعلى شهادة بعائد <bdi dir="ltr" id="bk">19%</bdi> في السنة بيتصرف شهري — فمحسوب من غير تراكم · <span id="bkAt"></span></small></span></li>
       <li class="y"><b>·</b><span>الدهب<small>متوسط نمو <bdi dir="ltr" id="gd">18.5%</bdi> في السنة</small></span></li>
       <li class="y"><b>·</b><span>فرص الحي اللي قبلها<small>الوحدات اللي كانت فرصة في نفس الحي على مدار خمس سنين، وعملت إيه بعدها</small></span></li>
     </ul>
@@ -84,7 +92,8 @@
   <section class="p3-sec">
     <h2>الأرقام دي جاية منين؟</h2>
     <ul class="p3-docs" style="margin-top:8px">
-      <li class="y"><b>▪</b><span>أسعار المطوّرين المعلنة<small>كل عرض وكل تحديث سعر بيتسجّل بتاريخه وساعته — ومنه سجل أسعار كل مشروع.</small></span></li>
+      <li class="y"><b>▪</b><span>أسعار المطوّرين المعلنة<small>كل حركة بتتسجّل بتاريخها ونوعها: إطلاق، رفع مع المبيعات، رفع مع الإنشاء، أو تغيير في نظام السداد.</small></span></li>
+      <li class="y"><b>▪</b><span>البنك المركزي والبنوك<small>أعلى عائد شهادة — بيتحدّث مع كل قرار فايدة، ومنه بنحسب قيمة الأقساط النهارده.</small></span></li>
       <li class="y"><b>▪</b><span>عمليات بيع حصلت فعلاً<small>منها متوسط سعر الحي وأيام البيع.</small></span></li>
       <li class="y"><b>▪</b><span>زيارات ميدانية<small>فريق مناطق بيروح المشروع ويسجّل الإنجاز بتاريخه.</small></span></li>
       <li class="y"><b>▪</b><span>الجريدة الرسمية<small>القرارات الوزارية ورخص البناء.</small></span></li>
@@ -121,9 +130,9 @@
   </footer>
 </main>
 
-<script src="assets/js/api.js?v=20261203b"></script>
-<script src="assets/js/data.js?v=20261203b"></script>
-<script src="assets/js/core.js?v=20261203b"></script>
-<script src="assets/js/page-method.js?v=20261203b"></script>
+<script src="assets/js/api.js?v=20261203c"></script>
+<script src="assets/js/data.js?v=20261203c"></script>
+<script src="assets/js/core.js?v=20261203c"></script>
+<script src="assets/js/page-method.js?v=20261203c"></script>
 </body>
 </html>

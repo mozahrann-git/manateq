@@ -38,13 +38,15 @@
     { f: "garage",   label: "الجراج",          kw: ["جراج","الجراج","garage","parking","موقف"], min: 20000, pick: "last" },
     { f: "maint",    label: "وديعة الصيانة",   kw: ["وديعه الصيانه","الصيانه","maintenance","وديعه"], min: 1, pick: "last" },
     { f: "club",     label: "اشتراك النادي",   kw: ["النادي","اشتراك","club"], min: 1000, pick: "last" },
-    { f: "downPct",  label: "نسبة المقدّم",    kw: ["مقدم","المقدم","دفعه اولي","بدايه","down payment","dp","د.م"], min: 1, max: 100, pct: true, pick: "first" },
+    { f: "downPct",  label: "نسبة المقدّم",    kw: ["مقدم","المقدم","دفعه اولي","بدايه","down payment","dp","د.م"], min: 1, max: 100, pct: true, pick: "first",
+      not: /زياده|رفع|increase|تم بيع/ },
     { f: "down",     label: "قيمة المقدّم",    kw: ["مقدم","المقدم","دفعه اولي","down payment","dp"], min: 50000, pick: "last" },
     { f: "months",   label: "عدد الشهور",      kw: ["شهر","شهور","اقساط","قسط","months"], min: 6, max: 180, pick: "last" },
     { f: "years",    label: "عدد السنين",      kw: ["سنه","سنين","سنوات","years"], min: 1, max: 15, pick: "last" },
     { f: "inst",     label: "القسط",           kw: ["القسط","قسط شهري","installment","قسط ربع"], min: 5000, pick: "last" },
     { f: "cashDisc", label: "خصم الكاش",       kw: ["كاش","cash","خصم"], min: 1, max: 60, pct: true, pick: "first" },
-    { f: "rooms",    label: "عدد الغرف",       kw: ["غرف","غرفه","rooms","bedrooms"], min: 1, max: 8, pick: "first" }
+    { f: "rooms",    label: "عدد الغرف",       kw: ["غرف","غرفه","rooms","bedrooms"], min: 1, max: 8, pick: "first" },
+    { f: "sold",     label: "نسبة المبيعات",   kw: ["تم بيع","اتباع","نسبه المبيعات","نسبه البيع","sold","مبيعات","بيع"], min: 1, max: 100, pct: true, pick: "first" }
   ];
 
   var DELIVERY = [
@@ -97,7 +99,7 @@
       var best = null;
       for (var i = 0; i < L.length; i++) {
         var kw = hasKw(L[i], R.kw);
-        if (!kw) continue;
+        if (!kw || (R.not && R.not.test(L[i]))) continue;
         var all = numsAt(L[i]).filter(function (n) {
           return n.v >= (R.min || 0) && (!R.max || n.v <= R.max);
         });
@@ -156,6 +158,11 @@
       out.cashPrice = { v: out.price.v * (1 - out.cashDisc.v / 100), c: 0.8,
                         line: "—", rule: "محسوب: السعر × (1 − الخصم)" };
     }
+    /* الوحدات المتبقية: «باقي 4 وحدات» / «آخر 3 شقق» */
+    for (var q = 0; q < L.length; q++) {
+      var lm = L[q].match(/(?:باقي|متبقي|اخر)\s*(\d{1,3})\s*(?:وحد|شق|units?)/i);
+      if (lm) { out.left = { v: Number(lm[1]), c: 0.85, line: L[q], rule: "الوحدات المتبقية" }; break; }
+    }
     /* سنين ← شهور */
     if (!out.months && out.years) {
       out.months = { v: out.years.v * 12, c: out.years.c - 0.05, line: out.years.line, rule: "محوّل من السنين" };
@@ -177,12 +184,76 @@
     return { score: Math.min(10, Math.round(s * 10) / 10), missing: missing, weak: weak };
   }
 
-  /* ---------- 5. التصنيف ---------- */
+  /* ---------- 5. نوع حركة المطوّر ----------
+     المطوّر المصري مبينزّلش السعر. بيتحرك بأربع طرق: بيطلق مرحلة،
+     أو بيرفع مع المبيعات، أو بيرفع مع مراحل الإنشاء، أو بيغيّر نظام
+     السداد (المدة، المقدّم، خصم الكاش). وتغيير النظام بنفس السعر رفع
+     أو خصم مستخبي — بنحسبه بقيمة الأقساط النهارده على عائد الشهادة. */
+  var RX = {
+    launch: /اطلاق|launch|new phase|مرحله جديده|طرح جديد|\beoi\b|فتح باب الحجز/,
+    hold: /تثبيت|ثبات الاسعار|بدون زياده|نفس الاسعار/,
+    raise: /زياده|رفع|increase|تحديث (?:ال)?اسعار|اسعار جديده|price update/,
+    sales: /تم بيع|بعد بيع|اتباع|نفاد|نفذ|sold|مبيعات|(?:باقي|اخر) \d+ ?(?:وحد|شق)/,
+    phase: /انشاء|خرسان|هيكل|تشطيب|نسبه (?:ال)?(?:تنفيذ|انجاز)|construction|صب السقف|(?:بدء|بدايه) الاعمال/,
+    plan: /نظام (?:ال)?سداد|انظمه (?:ال)?سداد|خط(?:ه|ط) (?:ال)?سداد|payment plan|تقسيط|خصم (?:ال)?كاش|cash discount/,
+    change: /جديد|تعديل|تغيير|بقي|بقت|اصبح|بدل|new|updated|اعتبارا من/
+  };
+  function pv(price, down, months, rate) {
+    var r = rate / 100 / 12, dp = price * down / 100;
+    if (!months) return price;
+    var inst = (price - dp) / months;
+    return dp + inst * (r ? (1 - Math.pow(1 + r, -months)) / r : months);
+  }
+  function rateNow() {
+    return (w.MQ_DATA && w.MQ_DATA.CONFIG && w.MQ_DATA.CONFIG.bankRate) || 19;
+  }
+  var MOVE_T = { launch: "إطلاق", sales: "رفع مع المبيعات", phase: "رفع مع الإنشاء", raise: "رفع سعر",
+                 plan: "تغيير نظام السداد", hold: "تثبيت" };
+  function move(raw, fields, prev) {
+    var t = norm(raw).toLowerCase(), f = fields || {};
+    var now = { d: f.downPct ? f.downPct.v : null, m: f.months ? f.months.v : null, c: f.cashDisc ? f.cashDisc.v : null };
+    var was = prev ? { d: prev.downPct, m: prev.months, c: prev.cashDisc } : null, ch = [];
+    if (was) {
+      if (now.d != null && was.d != null && now.d !== was.d) ch.push("المقدّم " + was.d + "% ← " + now.d + "%");
+      if (now.m && was.m && Math.abs(now.m - was.m) >= 6) ch.push("المدة " + was.m + " ← " + now.m + " شهر");
+      if (now.c != null && was.c != null && Math.abs(now.c - was.c) >= 2) ch.push("خصم الكاش " + was.c + "% ← " + now.c + "%");
+    }
+    var up = prev && prev.price && f.price ? (f.price.v - prev.price) / prev.price * 100 : 0;
+    var type = null, why = "";
+    if (RX.launch.test(t)) { type = "launch"; why = "إطلاق مرحلة أو مشروع"; }
+    else if (RX.hold.test(t) && !RX.raise.test(t)) { type = "hold"; why = "تثبيت الأسعار"; }
+    else if (ch.length) { type = "plan"; why = ch.join(" · "); }
+    else if (RX.raise.test(t) || up >= 1) {
+      /* السبب اللي في سطر الزيادة نفسه أولى من أي حاجة تانية في الرسالة */
+      var rls = t.split(/\n/).filter(function (x) { return RX.raise.test(x); });
+      var rl = rls.filter(function (x) { return /\d\s*%/.test(x); })[0] || rls[0] || "";
+      type = RX.phase.test(rl) ? "phase" : RX.sales.test(rl) ? "sales"
+        : RX.sales.test(t) ? "sales" : RX.phase.test(t) ? "phase" : "raise";
+      why = type === "sales" ? "رفع مرتبط بالمبيعات" : type === "phase" ? "رفع مرتبط بمرحلة إنشائية"
+        : "رفع من غير سبب مكتوب في الرسالة — حدّد: مبيعات ولا إنشاء";
+    }
+    else if (RX.plan.test(t) && RX.change.test(t)) { type = "plan"; why = "الرسالة بتقول إن نظام السداد اتغيّر"; }
+    var out = { type: type, label: type ? MOVE_T[type] : "", why: why, up: up };
+    if (type === "plan" && was && was.m && now.m) {
+      var r = rateNow(), k = 1 + up / 100;
+      var a = pv(100, was.d || 0, was.m, r), b = pv(100 * k, now.d != null ? now.d : (was.d || 0), now.m, r);
+      out.inst = (b - a) / a * 100;
+    }
+    if (type === "plan" && was && was.c != null && now.c != null) {
+      out.cash = ((1 + up / 100) * (1 - now.c / 100) - (1 - was.c / 100)) / (1 - was.c / 100) * 100;
+    }
+    return out;
+  }
+
+  /* ---------- 6. التصنيف ---------- */
   function classify(raw, fields, prev) {
     var t = norm(raw).toLowerCase(), type = "عرض", tag = "resale";
-    if (/اطلاق|launch|new phase|مرحله جديده|eoi/.test(t)) { type = "إطلاق"; tag = "launch"; }
-    else if (/زياده|رفع اسعار|increase|تحديث اسعار/.test(t)) { type = "رفع سعر"; tag = "up2"; }
-    else if (/خصم|offer|عرض|discount/.test(t)) { type = "خصم"; tag = "disc"; }
+    var mv = move(raw, fields, prev);
+    if (mv.type) {
+      type = mv.label;
+      tag = mv.type === "launch" ? "launch" : mv.type === "plan" ? "plan" : mv.type === "hold" ? "hold" : "up2";
+    }
+    else if (/خصم|offer|عرض|discount/.test(t)) { type = "عرض"; tag = "disc"; }
     else if (/انشاء|اعمال|نسبه تنفيذ|construction|تشطيب/.test(t)) { type = "إنشاءات"; tag = "cons"; }
 
     /* الأهمية: فرق السعر عن آخر تسجيل هو الفيصل */
@@ -195,11 +266,14 @@
     } else if (tag === "launch") { imp = "hot"; why = "إطلاق جديد"; }
     else if (fields.cashDisc && fields.cashDisc.v >= 25) { imp = "hot"; why = "خصم كاش " + fields.cashDisc.v + "%"; }
     else if (!prev) { imp = "mid"; why = "أول تسجيل للوحدة دي"; }
+    if (mv.type === "plan" && mv.inst != null && Math.abs(mv.inst) >= 3) {
+      imp = "hot"; why = (mv.inst > 0 ? "رفع مستخبي " : "خصم مستخبي ") + Math.abs(mv.inst).toFixed(1) + "% على المقسّط · " + mv.why;
+    }
 
-    return { type: type, tag: tag, importance: imp, why: why };
+    return { type: type, tag: tag, importance: imp, why: why, move: mv };
   }
 
-  /* ---------- 6. كواشف الفرص ----------
+  /* ---------- 7. كواشف الفرص ----------
      كل كاشف بيرجع سببه. مفيش تنبيه من غير سبب. */
   function detect(ctx) {
     /* ctx = { fields, prev, districtPpm, pool, dupCount, trueCost, realPpm } */
@@ -222,6 +296,14 @@
     }
     if (f.cashDisc && f.cashDisc.v >= 25) hits.push({ k: "disc", t: "خصم استثنائي", c: "up",
       why: "خصم كاش " + f.cashDisc.v + "% — السعر المعلن بقى مرجع غير صالح" });
+    var mv = move(ctx.raw || "", f, ctx.prev);
+    if (mv.type === "plan") hits.push({ k: "plan", t: "تغيير نظام السداد", c: mv.inst > 0.5 ? "dn" : "up",
+      why: mv.why + (mv.inst != null ? " — على المقسّط " + (mv.inst > 0 ? "+" : "−") + Math.abs(mv.inst).toFixed(1) + "% بقيمة النهارده" : "") +
+        (mv.cash != null ? "، وعلى الكاش " + (mv.cash > 0 ? "+" : "−") + Math.abs(mv.cash).toFixed(1) + "%" : "") });
+    if (f.sold && f.sold.v >= 70) hits.push({ k: "sold", t: "قرب رفع", c: "wrn",
+      why: "اتباع " + f.sold.v + "% من المرحلة — الرفع مع المبيعات بييجي غالباً هنا" });
+    if (f.left && f.left.v <= 5) hits.push({ k: "left", t: "آخر وحدات", c: "wrn",
+      why: "باقي " + f.left.v + " وحدات بالسعر ده" });
     /* كل مطوّر له جروب واحد — فالتكرار معناه إن المطوّر نفسه بيعيد طرح نفس الوحدة.
        وده أقوى من التكرار بين جروبات: معناه الوحدة مش بتتباع. */
     if (ctx.repost && ctx.repost.times >= 3) {
@@ -289,7 +371,7 @@
   }
 
   w.MQParse = {
-    norm: norm, lines: lines, read: read, quality: quality, classify: classify,
+    norm: norm, lines: lines, read: read, quality: quality, classify: classify, move: move,
     detect: detect, fingerprint: fingerprint, learn: learn, maturity: maturity,
     junk: junk, RULES: RULES
   };

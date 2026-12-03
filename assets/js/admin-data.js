@@ -115,11 +115,12 @@
       raw:"⭐ The Median Residence ⭐\n📍 التسعين الجنوبي — التجمع الخامس\n\n🏡 3 غرف + حديقة خاصة | 155 م²\n\n💰 السعر: 14,112,000 جنيه\n💸 خصم كاش 32% ✅ 9,596,160 جنيه\n💳 10% مقدم على 8 سنين\n🔑 التسليم: 2027" }
   ];
 
-  /* آخر سعر مسجّل لكل بصمة — ده اللي بيكشف النزول والرفع */
+  /* آخر سعر ونظام سداد مسجّلين لكل بصمة — ده اللي بيكشف الرفع وتغيير
+     النظام (المقدّم %، المدة بالشهور، خصم الكاش %) */
   var HISTORY = {
-    "Ghoniem Group|130":  { price: 7430000, area: 130, date: "21 Jul 2026" },
-    "Xland Developments|137": { price: 3194000, area: 137, date: "16 Sep 2026" },
-    "تطوير مصر العقارية|150": { price: 4575000, area: 150, date: "22 Jun 2026" },
+    "Ghoniem Group|130":  { price: 7488000, area: 130, date: "21 Jul 2026", downPct: 50, months: 48, cashDisc: 25 },
+    "Xland Developments|137": { price: 3082500, area: 137, date: "20 Aug 2026", downPct: 10, months: 84, cashDisc: 12 },
+    "تطوير مصر العقارية|150": { price: 4575000, area: 150, date: "22 Jun 2026", downPct: 10, months: 84 },
     "EgyGab|155": { price: 14112000, area: 155, date: "18 Jul 2026" },
     "Nile Developments|135": { price: 3100000, area: 135, date: "12 Sep 2026" }
   };
@@ -132,10 +133,9 @@
     { rep:"R-002", fp:"Ghoniem Group|130", at:"09 Jun 2026", price:7332000 },
     { rep:"R-002", fp:"Ghoniem Group|130", at:"21 Jul 2026", price:7430000 },
     { rep:"R-002", fp:"Ghoniem Group|130", at:"30 Sep 2026", price:7585301 },
-    /* Verona 137 من جروب Xland — أربع طرحات والسعر بينزل */
-    { rep:"R-001", fp:"Xland Developments|137", at:"12 Apr 2026", price:3342800 },
-    { rep:"R-001", fp:"Xland Developments|137", at:"05 Sep 2026", price:3315400 },
-    { rep:"R-001", fp:"Xland Developments|137", at:"16 Sep 2026", price:3192100 },
+    /* Verona 137 من جروب Xland — نفس الوحدة اتطرحت 3 مرات، والسعر بيطلع مع المبيعات والإنشاء */
+    { rep:"R-001", fp:"Xland Developments|137", at:"28 Jun 2026", price:2877000 },
+    { rep:"R-001", fp:"Xland Developments|137", at:"20 Aug 2026", price:3082500 },
     { rep:"R-001", fp:"Xland Developments|137", at:"04 Oct 2026", price:3082500 },
     /* Median 155 من جروب EgyGab — نفس السعر بيتكرر بخصم متجدد */
     { rep:"R-007", fp:"EgyGab|155", at:"18 Jul 2026", price:14112000 },
@@ -162,7 +162,7 @@
 
   /* سجل القرارات — كل رسالة اتعمل فيها إيه ومين قرر */
   var LOG = [
-    { at:"النهاردة 14:12", who:"محمد زهران", act:"اعتمد", on:"M-5510", note:"Verona — نزول 8% اتسجّل في السجل" },
+    { at:"النهاردة 14:12", who:"محمد زهران", act:"اعتمد", on:"M-5510", note:"Verona — تغيير نظام السداد اتسجّل: 7 سنين ← 5، وخصم الكاش 12% ← 18%" },
     { at:"النهاردة 13:58", who:"النظام", act:"رفض آلي", on:"M-5509", note:"تهنئة بدون بيانات — جودة 0/10" },
     { at:"النهاردة 13:40", who:"سارة", act:"صحّح", on:"M-5508", note:"السعر من سطر «الكاتالوج» — اتسجّل في نموذج طارق" },
     { at:"النهاردة 12:31", who:"النظام", act:"اعتمد آلي", on:"M-5507", note:"نموذج ياسمين ناضج · جودة 9.2/10" },
