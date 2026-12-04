@@ -15,6 +15,7 @@
   var CONFIG = {
     maintPct: 5,          // وديعة الصيانة الافتراضية من المطوّر
     vacancyMgmt: 0.10,    // 10% إدارة وشواغر تتخصم من الإيجار
+    comVacancy: 0.15,     // التجاري والإداري: شهرين تقريباً من كل سنة فاضيين
     /* أعلى شهادة 3 سنين بعائد شهري — مرجع المقارنة، وبيه بنحسب قيمة
        الأقساط النهارده. العائد بيتصرف كل شهر فمش بيتراكم. */
     bankRate: 19.0,
@@ -571,11 +572,42 @@
   /* مؤشر مناطق — متوسط متر مرجّح بعدد العقود، 12 شهر */
   var INDEX = [29100, 29350, 29600, 29900, 30250, 30600, 30900, 31250, 31600, 31900, 32250, 32600];
 
+  /* ---------- التجاري والإداري ----------
+     السؤال هنا مش «المتر بكام» — السؤال: الإيجار هيدفع القسط ولا إنت؟
+     rentM = إيجار المتر في الشهر من عقود إيجار حقيقية لوحدات زيها
+     (rentN عددها). fee = رسوم الإدارة/المشغّل من الإيجار %.
+     guar = العائد المضمون: pct في السنة، على price (سعر الوحدة) أو
+     down (المقدّم بس)، لمدة years، من delivery (الاستلام) أو signing.
+     demo = مثال توضيحي لحد ما توصل الأسعار الحقيقية. */
+  var COMMERCIAL = [
+    { id: "COM-201", t: "مكتب إداري · الدور السابع", proj: "برج المحور", use: "إداري", r: "العاصمة الإدارية", d: "الداون تاون",
+      a: 45, p: 4275000, disc: 0, down: 10, months: 96, delY: 1, del: "2027",
+      rentM: 780, rentN: 6, fee: 10, op: "شركة إدارة تابعة للمطوّر",
+      guar: { pct: 10, years: 3, base: "price", from: "delivery" }, demo: 1 },
+    { id: "COM-202", t: "محل أرضي بواجهة", proj: "مول الواحة", use: "تجاري", r: "العاصمة الإدارية", d: "الداون تاون",
+      a: 38, p: 5700000, disc: 0, down: 25, months: 108, delY: 2, del: "2028",
+      rentM: 1500, rentN: 4, fee: 8, op: "",
+      guar: { pct: 30, years: 9, base: "down", from: "signing" }, demo: 1 },
+    { id: "COM-206", t: "محل تجاري على شارعين", proj: "سنتر الياسمين", use: "تجاري", r: "القاهرة الجديدة", d: "بيت الوطن",
+      a: 40, p: 3600000, disc: 0, down: 20, months: 96, delY: 0, del: "فوري",
+      rentM: 1100, rentN: 7, fee: 5, op: "", guar: null, demo: 1 },
+    { id: "COM-205", t: "وحدة فندقية", proj: "برج الريحان", use: "فندقي", r: "العاصمة الإدارية", d: "الداون تاون",
+      a: 50, p: 3500000, disc: 0, down: 5, months: 120, delY: 3, del: "2029",
+      rentM: 620, rentN: 3, fee: 25, op: "مشغّل فندقي — اسمه لسه متعلنش",
+      guar: { pct: 8, years: 5, base: "price", from: "delivery" }, demo: 1 },
+    { id: "COM-203", t: "عيادة", proj: "مركز الندى الطبي", use: "طبي", r: "القاهرة الجديدة", d: "التسعين الشمالي",
+      a: 60, p: 4800000, disc: 0, down: 10, months: 84, delY: 2, del: "2028",
+      rentM: 520, rentN: 5, fee: 0, op: "", guar: null, demo: 1 },
+    { id: "COM-204", t: "مكتب جاهز للتأجير", proj: "برج ريجنسي", use: "إداري", r: "العاصمة الإدارية", d: "CBD",
+      a: 37, p: 3885000, disc: 0, down: 100, months: 0, delY: 0, del: "فوري",
+      rentM: 950, rentN: 8, fee: 12, op: "", guar: null, demo: 1 }
+  ];
+
   w.MQ_DATA = {
     CONFIG: CONFIG, REGIONS: REGIONS, LIQUIDITY: LIQUIDITY, GROWTH: GROWTH,
     DEVS: DEVS, PROJECTS: PROJECTS, UNITS: UNITS, POOL: POOL,
     MACRO: MACRO, EVENTS: EVENTS, OPS: OPS, HEAT: HEAT, DAYS: DAYS,
-    BRIEF: BRIEF, INDEX: INDEX
+    BRIEF: BRIEF, INDEX: INDEX, COMMERCIAL: COMMERCIAL
   };
 })(window);
 

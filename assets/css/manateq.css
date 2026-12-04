@@ -1876,3 +1876,61 @@ button.au:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
 .p3-next{display:block;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2);font-size:14px;line-height:23px;color:var(--muted)}
 .p3-next b{color:var(--txt)}
 .p3-tl .pv small{unicode-bidi:plaintext;font-family:var(--body);font-variant-numeric:tabular-nums}
+
+/* ---------- التجاري والإداري: بتسدّد نفسها؟ ---------- */
+.p3-clist{display:grid;gap:12px}
+@media (min-width:760px){.p3-clist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.p3-ccard{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px 16px 14px;border:1px solid var(--line);border-radius:14px;
+  background:var(--panel);color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
+.p3-ccard:hover{border-color:var(--line2);transform:translateY(-2px)}
+.p3-ccard:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.p3-ccard .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.p3-ccard .use{font-size:12px;color:var(--sig);font-weight:600}
+.p3-ccard .t{font-family:var(--disp);font-size:17px;font-weight:600;line-height:24px}
+.p3-ccard .s,.p3-ccard .s2{font-size:12.5px;color:var(--muted);line-height:20px}
+.p3-ccard .big{display:flex;align-items:baseline;gap:8px;margin-top:6px}
+.p3-ccard .big b{font-family:var(--mono);font-size:34px;font-weight:600;line-height:38px;direction:ltr}
+.p3-ccard .big small{font-size:12.5px;color:var(--muted)}
+.p3-ccard .cb{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.p3-ccard .cb i{display:block;height:100%;border-radius:99px;background:currentColor}
+.p3-ccard .gd{color:var(--txt)}
+.p3-ccard .demo{align-self:flex-start;font-size:10.5px;color:var(--dim);border:1px dashed var(--line2);border-radius:99px;padding:0 7px;line-height:18px;margin-top:2px}
+.p3-vd,.p3 .p3-vd.n,.p3-vd.n{font-family:var(--body);letter-spacing:0;font-variant-numeric:normal;direction:rtl;unicode-bidi:isolate;display:inline-block}
+.p3-ccard b.o,.p3-ccard i.o,.p3-kout b.o{color:var(--up)}
+.p3-ccard b.n,.p3-ccard i.n,.p3-kout b.n{color:var(--warn)}
+.p3-ccard b.b,.p3-ccard i.b,.p3-kout b.b{color:var(--down)}
+.p3-fig b.o{color:var(--up)}.p3-fig b.n{color:var(--warn)}.p3-fig b.b{color:var(--down)}
+
+.p3-cov{margin-top:12px}
+.p3-cov .tr{position:relative;height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.p3-cov .tr i{position:absolute;top:0;bottom:0;right:0;border-radius:99px;background:currentColor;transition:width 1s cubic-bezier(.16,.84,.28,1)}
+.p3-cov .tr i.o{color:var(--up)}.p3-cov .tr i.n{color:var(--warn)}.p3-cov .tr i.b{color:var(--down)}
+[data-rv]:not(.in) .p3-cov .tr i{width:0 !important}
+.p3-cov .lb{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--muted)}
+
+.p3-yrs{display:grid;gap:8px;margin-top:4px}
+.p3-yrs .yr{display:grid;grid-template-columns:74px minmax(0,1fr) 104px;gap:10px;align-items:center}
+.p3-yrs .y{font-size:12.5px;color:var(--muted);line-height:16px}
+.p3-yrs .y small{display:block;font-size:10.5px;color:var(--sig)}
+.p3-yrs .bs{display:flex;flex-direction:column;gap:3px}
+.p3-yrs .bs i{display:block;height:7px;border-radius:99px;min-width:2px;transition:width .9s cubic-bezier(.16,.84,.28,1)}
+.p3-yrs .bs i.pay{background:var(--line2)}
+.p3-yrs .bs i.inc{background:var(--up)}
+.p3-yrs .bs i.inc.g{background:repeating-linear-gradient(90deg,var(--up) 0 6px,transparent 6px 9px)}
+[data-rv]:not(.in) .p3-yrs .bs i{width:0 !important}
+.p3-yrs .vs{font-size:12px;text-align:left;line-height:16px}
+.p3-yrs .vs small{display:block;font-size:11px}
+.p3-legend i.pay{background:var(--line2);border-color:transparent}
+.p3-legend i.inc{background:var(--up);border-color:transparent}
+
+.p3-calc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-top:6px}
+@media (min-width:760px){.p3-calc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.p3-calc label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.p3-calc input{min-height:42px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--txt);
+  font-family:var(--mono);font-size:15px;direction:ltr;text-align:right;width:100%;box-sizing:border-box}
+.p3-calc input:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.p3-kout{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.p3-kout .hd{display:flex;align-items:baseline;gap:10px}
+.p3-kout .hd b{font-family:var(--mono);font-size:30px;font-weight:600;direction:ltr}
+.p3-kout p{margin:8px 0 0;font-size:14px;line-height:23px}
+@media (prefers-reduced-motion:reduce){.p3-cov .tr i,.p3-yrs .bs i{transition:none}}

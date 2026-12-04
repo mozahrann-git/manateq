@@ -33,19 +33,22 @@
   /* ---------- 2. القواعد العامة ----------
      كل قاعدة: مفتاح الحقل، كلمات دالة، أقل قيمة مقبولة، ونوع الالتقاط */
   var RULES = [
-    { f: "price",    label: "السعر",          kw: ["سعر الوحده","سعر الوحدة","السعر الاجمالي","اجمالي السعر","الاجمالي","السعر","total price","price","سعر الشقه"], min: 300000, pick: "last" },
-    { f: "area",     label: "المساحة",        kw: ["المساحه","مساحه","م2","م²","متر","sqm","bua"], min: 40, max: 2000, pick: "first" },
+    { f: "price",    label: "السعر",          kw: ["سعر الوحده","سعر الوحدة","السعر الاجمالي","اجمالي السعر","الاجمالي","السعر","total price","price","سعر الشقه","بسعر"], min: 300000, pick: "last" },
+    { f: "area",     label: "المساحة",        kw: ["المساحه","مساحه","م2","م²","متر","sqm","bua"], min: 15, max: 2000, pick: "first" },
     { f: "garage",   label: "الجراج",          kw: ["جراج","الجراج","garage","parking","موقف"], min: 20000, pick: "last" },
     { f: "maint",    label: "وديعة الصيانة",   kw: ["وديعه الصيانه","الصيانه","maintenance","وديعه"], min: 1, pick: "last" },
     { f: "club",     label: "اشتراك النادي",   kw: ["النادي","اشتراك","club"], min: 1000, pick: "last" },
     { f: "downPct",  label: "نسبة المقدّم",    kw: ["مقدم","المقدم","دفعه اولي","بدايه","down payment","dp","د.م"], min: 1, max: 100, pct: true, pick: "first",
-      not: /زياده|رفع|increase|تم بيع/ },
+      not: /زياده|رفع|increase|تم بيع|عائد|ايجار/ },
     { f: "down",     label: "قيمة المقدّم",    kw: ["مقدم","المقدم","دفعه اولي","down payment","dp"], min: 50000, pick: "last" },
-    { f: "months",   label: "عدد الشهور",      kw: ["شهر","شهور","اقساط","قسط","months"], min: 6, max: 180, pick: "last" },
-    { f: "years",    label: "عدد السنين",      kw: ["سنه","سنين","سنوات","years"], min: 1, max: 15, pick: "last" },
+    { f: "months",   label: "عدد الشهور",      kw: ["شهر","شهور","اقساط","قسط","months"], min: 6, max: 180, pick: "last", not: /عائد|ضمان|ايجار/ },
+    { f: "years",    label: "عدد السنين",      kw: ["سنه","سنين","سنوات","years"], min: 1, max: 15, pick: "last", not: /عائد|ضمان|ايجار/ },
     { f: "inst",     label: "القسط",           kw: ["القسط","قسط شهري","installment","قسط ربع"], min: 5000, pick: "last" },
     { f: "cashDisc", label: "خصم الكاش",       kw: ["كاش","cash","خصم"], min: 1, max: 60, pct: true, pick: "first" },
     { f: "rooms",    label: "عدد الغرف",       kw: ["غرف","غرفه","rooms","bedrooms"], min: 1, max: 8, pick: "first" },
+    { f: "guarPct",  label: "العائد المضمون",  kw: ["عائد","ايجار مضمون","تفويض ايجار","guaranteed","roi","return"], min: 1, max: 60, pct: true, pick: "first" },
+    { f: "rentExp",  label: "الإيجار المتوقع", kw: ["ايجار متوقع","الايجار المتوقع","قيمه ايجاريه","ايجار شهري","expected rent"], min: 1000, max: 5000000, pick: "first" },
+    { f: "fee",      label: "رسوم الإدارة",    kw: ["رسوم اداره","رسوم الاداره","service charge","نسبه المشغل","نسبه الاداره","رسوم تشغيل"], min: 1, max: 50, pct: true, pick: "first" },
     { f: "sold",     label: "نسبة المبيعات",   kw: ["تم بيع","اتباع","نسبه المبيعات","نسبه البيع","sold","مبيعات","بيع"], min: 1, max: 100, pct: true, pick: "first" }
   ];
 
@@ -157,6 +160,30 @@
     if (!out.cashPrice && out.price && out.cashDisc) {
       out.cashPrice = { v: out.price.v * (1 - out.cashDisc.v / 100), c: 0.8,
                         line: "—", rule: "محسوب: السعر × (1 − الخصم)" };
+    }
+    /* التجاري: نوع الوحدة، وتفاصيل العائد المضمون، والمشغّل */
+    var all = L.join("\n").toLowerCase();
+    var use = /عياد|طبي|clinic|medical/.test(all) ? "طبي" : /فندقي|hotel/.test(all) ? "فندقي"
+      : /اداري|مكتب|office/.test(all) ? "إداري" : /تجاري|محل|retail|shop/.test(all) ? "تجاري" : null;
+    /* «كمبوند فيه مول تجاري» مش وحدة تجارية: لو الرسالة عن شقق أو فيلات نسيبها سكني */
+    if (use && /شق[ةه]|شقق|فيلا|فلل|دوبلكس|تاون ?هاوس|توين|بنتهاوس|شاليه|apartment|villa/.test(all)) use = null;
+    if (use) out.use = { v: use, c: 0.8, line: "", rule: "نوع الوحدة" };
+    else delete out.guarPct;
+    if (out.guarPct) {
+      var gl = out.guarPct.line, gn = norm(gl).toLowerCase();
+      var gy = gn.match(/(?:لمده|مده|عل[يى]|for)\s*(\d{1,2})\s*(?:سنوات|سنين|سنه|years?)/);
+      if (gy) out.guarYears = { v: Number(gy[1]), c: 0.85, line: gl, rule: "مدة الضمان" };
+      out.guarBase = { v: /(?:عل[يى]|من) ?(?:ال)?مقدم|down ?payment/.test(gn) ? "down" : "price", c: 0.85, line: gl, rule: "الضمان محسوب على" };
+      var gf = /(?:من|بعد) (?:ال)?استلام|from delivery/.test(gn) ? "delivery" : /(?:من|بعد) (?:ال)?تعاقد|فوري|من اول شهر|from signing/.test(gn) ? "signing" : null;
+      if (gf) out.guarFrom = { v: gf, c: 0.8, line: gl, rule: "الضمان بيبدأ من" };
+    }
+    /* المشغّل من النص الأصلي عشان الاسم يفضل مكتوب زي ما هو */
+    var RAW = String(raw || "").split(/\r?\n/);
+    for (var o = 0; use && o < RAW.length; o++) {
+      var om = RAW[o].match(/(?:ال)?مش[غ]ّ?ل|operator|[إا]دار[ةه] فندقي[ةه]/i);
+      if (!om) continue;
+      var on = RAW[o].slice(om.index + om[0].length).replace(/^\s*(?:هو|هي)?\s*[:：\-–—]?\s*/, "").trim();
+      if (on.length >= 2) { out.op = { v: on.slice(0, 40), c: 0.7, line: RAW[o].trim(), rule: "المشغّل" }; break; }
     }
     /* الوحدات المتبقية: «باقي 4 وحدات» / «آخر 3 شقق» */
     for (var q = 0; q < L.length; q++) {
@@ -300,6 +327,15 @@
     if (mv.type === "plan") hits.push({ k: "plan", t: "تغيير نظام السداد", c: mv.inst > 0.5 ? "dn" : "up",
       why: mv.why + (mv.inst != null ? " — على المقسّط " + (mv.inst > 0 ? "+" : "−") + Math.abs(mv.inst).toFixed(1) + "% بقيمة النهارده" : "") +
         (mv.cash != null ? "، وعلى الكاش " + (mv.cash > 0 ? "+" : "−") + Math.abs(mv.cash).toFixed(1) + "%" : "") });
+    if (f.guarPct) {
+      var gp = f.guarPct.v, onDown = f.guarBase && f.guarBase.v === "down";
+      var ofPrice = onDown && f.downPct ? gp * f.downPct.v / 100 : onDown ? null : gp;
+      if (onDown) hits.push({ k: "guar", t: "العائد على المقدّم", c: "wrn",
+        why: "«" + gp + "% على المقدّم»" + (ofPrice != null ? " = " + ofPrice.toFixed(1) + "% بس من سعر الوحدة في السنة" : " — محتاج نسبة المقدّم عشان نعرف يساوي كام من السعر") });
+      if (ofPrice != null && ofPrice >= rateNow()) hits.push({ k: "guar", t: "ضمان أعلى من الشهادة", c: "wrn",
+        why: "ضمان " + ofPrice + "% في السنة — أعلى من أعلى شهادة بنك. اسأل مين بيدفعه، ومن إمتى، ومحسوب في السعر ولا لأ" });
+      if (!f.guarYears) hits.push({ k: "guar", t: "ضمان من غير مدة", c: "wrn", why: "الرسالة مقالتش الضمان لمدة قد إيه" });
+    }
     if (f.sold && f.sold.v >= 70) hits.push({ k: "sold", t: "قرب رفع", c: "wrn",
       why: "اتباع " + f.sold.v + "% من المرحلة — الرفع مع المبيعات بييجي غالباً هنا" });
     if (f.left && f.left.v <= 5) hits.push({ k: "left", t: "آخر وحدات", c: "wrn",

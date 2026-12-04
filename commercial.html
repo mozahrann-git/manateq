@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بتسدّد نفسها؟ · التجاري والإداري · مناطق</title>
+<meta name="description" content="في التجاري والإداري السؤال مش المتر بكام — السؤال: الإيجار الحقيقي هيدفع القسط ولا إنت؟ والعائد المضمون بيساوي كام فعلاً؟">
+<meta name="theme-color" content="#07090C">
+<link rel="icon" href="assets/img/manateq-logo.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/manateq.css?v=20261204a">
+</head>
+<body>
+
+<header data-header></header>
+
+<main class="p3">
+
+  <!-- الوحدة -->
+  <div id="cView" hidden>
+    <p class="p3-crumb"><a href="commercial.html">التجاري والإداري</a> › <span id="cCrumb">—</span></p>
+    <p class="p3-stamp" id="cUse" style="margin:14px 0 0"></p>
+    <h1 id="cName" style="margin-top:4px">—</h1>
+    <p class="p3-lead" id="cMeta" style="margin-top:4px;font-size:14px"></p>
+
+    <section style="margin-top:22px">
+      <p class="p3-stamp" style="margin:0;font-size:12.5px" id="cQ">الوحدة دي بتسدّد نفسها؟</p>
+      <div class="p3-fig" style="margin-top:4px"><b id="cBig">—</b><span id="cBigU"></span><span class="p3-vd" id="cVd"></span></div>
+      <div class="p3-cov" id="cCov" role="img"></div>
+      <p class="p3-why2" id="cSay"></p>
+      <div class="p3-mini" id="cMini"></div>
+    </section>
+
+    <section class="p3-sec">
+      <h2>سنة بسنة</h2>
+      <p class="p3-sub">اللي هتدفعه في السنة مقابل اللي الوحدة بتجيبه — من الإيجار الحقيقي، أو من الضمان طول ما هو شغال.</p>
+      <div class="p3-yrs" id="cYrs"></div>
+      <div class="p3-legend" aria-hidden="true"><span><i class="pay"></i>اللي بتدفعه</span><span><i class="inc"></i>اللي الوحدة بتجيبه</span></div>
+    </section>
+
+    <section class="p3-sec" id="gSec" hidden>
+      <h2>العائد المضمون بيساوي كام؟</h2>
+      <p class="p3-sub" id="gSub"></p>
+      <div class="p3-rcpt" id="gR"></div>
+      <div class="p3-box" id="gSay"></div>
+    </section>
+
+    <section class="p3-sec">
+      <h2>الحسبة مبنية على إيه؟</h2>
+      <ul class="p3-docs" id="cAs" style="margin-top:8px"></ul>
+    </section>
+  </div>
+
+  <!-- القايمة -->
+  <div id="cList" hidden>
+    <section style="padding-top:26px">
+      <h1>بتسدّد نفسها؟</h1>
+      <p class="p3-lead">في التجاري والإداري السؤال مش «المتر بكام». السؤال: الإيجار الحقيقي — من عقود إيجار وحدات زيها، مش من وعد المطوّر — هيدفع القسط، ولا إنت اللي هتدفع؟</p>
+      <div class="p3-chips" id="lUse" role="group" aria-label="نوع الوحدة" style="margin-top:16px"></div>
+      <p class="p3-count" id="lCount" aria-live="polite"></p>
+      <div class="p3-clist" id="lList"></div>
+    </section>
+
+    <section class="p3-sec">
+      <h2>«عائد 30% على المقدّم» يعني كام؟</h2>
+      <p class="p3-sub" style="margin-bottom:0">أغلب عروض التجاري بتتباع بالعائد المضمون. مناطق بتفكّه لأربع أسئلة: محسوب على إيه، لمدة قد إيه، بيبدأ إمتى — وأهمهم: قيمته فوق الإيجار اللي كنت هتاخده كده كده.</p>
+      <div class="p3-box" id="lDecode"></div>
+    </section>
+
+    <section class="p3-sec" id="calc">
+      <h2>احسبها لأي وحدة</h2>
+      <p class="p3-sub">حط أرقام أي عرض جالك، وشوف الوحدة بتسدّد نفسها ولا لأ.</p>
+      <form class="p3-calc" id="kForm" onsubmit="return false">
+        <label><span>سعر الوحدة (ج)</span><input inputmode="numeric" id="kP" value="4,275,000"></label>
+        <label><span>المساحة (م²)</span><input inputmode="numeric" id="kA" value="45"></label>
+        <label><span>المقدّم %</span><input inputmode="decimal" id="kD" value="10"></label>
+        <label><span>سنين التقسيط</span><input inputmode="decimal" id="kY" value="8"></label>
+        <label><span>الاستلام بعد (سنين)</span><input inputmode="decimal" id="kDel" value="1"></label>
+        <label><span>إيجار المتر في الشهر (ج)</span><input inputmode="numeric" id="kR" value="780"></label>
+        <label><span>رسوم الإدارة %</span><input inputmode="decimal" id="kF" value="10"></label>
+        <label><span>عائد مضمون % (لو فيه)</span><input inputmode="decimal" id="kG" value="10"></label>
+        <label><span>مدة الضمان (سنين)</span><input inputmode="decimal" id="kGY" value="3"></label>
+        <label><span>الضمان محسوب على</span><select class="p3-sel" id="kGB"><option value="price">سعر الوحدة</option><option value="down">المقدّم بس</option></select></label>
+        <label><span>بيبدأ من</span><select class="p3-sel" id="kGF"><option value="delivery">الاستلام</option><option value="signing">التعاقد</option></select></label>
+      </form>
+      <div class="p3-kout" id="kOut" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <footer class="p3-foot">
+    <p>الإيجار الصافي = إيجار وحدات زيها في نفس المنطقة، ناقص شهرين فاضيين في السنة تقريباً (<bdi dir="ltr" id="fVac">15%</bdi>) وناقص رسوم الإدارة. الحساب مش وعد — والإيجارات بتتغيّر.</p>
+    <div class="lk2"><a href="method.html">إزاي بنحكم؟</a><a href="units.html">الوحدات السكني</a><a href="index.html">المناطق</a></div>
+  </footer>
+</main>
+
+<script src="assets/js/api.js?v=20261204a"></script>
+<script src="assets/js/data.js?v=20261204a"></script>
+<script src="assets/js/core.js?v=20261204a"></script>
+<script src="assets/js/commercial.js?v=20261204a"></script>
+<script src="assets/js/page-commercial.js?v=20261204a"></script>
+</body>
+</html>

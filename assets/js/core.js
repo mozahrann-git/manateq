@@ -782,6 +782,7 @@
     ["المناطق", "index.html"],
     ["المشاريع", "projects.html"],
     ["الوحدات", "units.html"],
+    ["تجاري", "commercial.html"],
     ["نبض السوق", "pulse.html"]
   ];
   function buildHeader(active) {

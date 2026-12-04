@@ -59,8 +59,11 @@
   var LBL = { price:"السعر المعلن", area:"المساحة", garage:"الجراج", maint:"وديعة الصيانة",
     club:"اشتراك النادي", downPct:"نسبة المقدّم", down:"قيمة المقدّم", months:"عدد الشهور",
     years:"سنين", inst:"القسط", cashDisc:"خصم الكاش", cashPrice:"السعر بعد الخصم",
-    rooms:"الغرف", delivery:"التسليم", code:"كود الوحدة" };
-  var ORDER = ["price","area","cashDisc","cashPrice","garage","maint","club","downPct","months","inst","delivery","rooms","code"];
+    rooms:"الغرف", delivery:"التسليم", code:"كود الوحدة", use:"نوع الوحدة", guarPct:"العائد المضمون",
+    guarYears:"مدة الضمان", guarBase:"الضمان محسوب على", guarFrom:"الضمان بيبدأ من", rentExp:"الإيجار المتوقع",
+    fee:"رسوم الإدارة", op:"المشغّل", sold:"نسبة المبيعات", left:"الوحدات المتبقية" };
+  var ORDER = ["price","area","cashDisc","cashPrice","garage","maint","club","downPct","months","inst","delivery","rooms","code",
+    "use","guarPct","guarYears","guarBase","guarFrom","rentExp","fee","op","sold","left"];
 
   function render() {
     var m = msg();

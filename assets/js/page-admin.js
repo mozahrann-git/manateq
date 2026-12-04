@@ -22,7 +22,8 @@
   /* الحقول اللي بتفرق في القرار — مش كل حاجة القارئ بيطلّعها */
   var SHOW = [
     ["price", "السعر"], ["area", "المساحة"], ["cashDisc", "خصم الكاش"],
-    ["downPct", "المقدّم"], ["months", "التقسيط"], ["delivery", "التسليم"], ["garage", "الجراج"]
+    ["downPct", "المقدّم"], ["months", "التقسيط"], ["delivery", "التسليم"], ["garage", "الجراج"],
+    ["use", "نوع الوحدة"], ["guarPct", "العائد المضمون"], ["guarYears", "مدة الضمان"], ["rentExp", "الإيجار المتوقع"]
   ];
   var PILL = { "فرصة": "ok", "متضخّم": "bad", "محايد": "mut", "انتظر": "mut" };
 
@@ -64,7 +65,9 @@
   function fmt(k, v) {
     if (k === "price" || k === "garage") return M.qty(f0(v), "ج");
     if (k === "area") return M.qty(v, "م²");
-    if (k === "cashDisc" || k === "downPct") return M.qty(v + "%");
+    if (k === "cashDisc" || k === "downPct" || k === "guarPct") return M.qty(v + "%");
+    if (k === "guarYears") return M.qty(v, "سنين");
+    if (k === "rentExp") return M.qty(f0(v), "ج");
     if (k === "months") return M.qty(v, "شهر");
     return esc(v);
   }
